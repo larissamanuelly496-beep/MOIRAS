@@ -1232,3 +1232,65 @@ img.foto-perfil {
         grid-template-columns: 1fr;
     }
 }
+
+/* Área de ações das publicações */
+.acoes-publicacao {
+    display: flex;
+    align-items: center;
+    margin-top: 18px;
+}
+
+.acoes-publicacao form {
+    margin: 0;
+}
+
+.botao-curtir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border: 1px solid #e5c9f5;
+    border-radius: 25px;
+    background: #f5eafa;
+    color: #713b91;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.botao-curtir:hover {
+    background: #ead5f7;
+    transform: translateY(-2px);
+}
+
+.botao-curtir[aria-pressed="true"] {
+    background: #713b91;
+    color: #ffffff;
+    border-color: #713b91;
+}
+
+.categoria-publicacao {
+    display: inline-block;
+    padding: 5px 12px;
+    margin-bottom: 10px;
+    border-radius: 20px;
+    background: #f2e5fa;
+    color: #713b91;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nome-artista {
+    display: block;
+    margin-top: 12px;
+    color: #765b82;
+    font-size: 14px;
+}
+
+.mensagem-vazia {
+    text-align: center;
+    padding: 30px;
+}

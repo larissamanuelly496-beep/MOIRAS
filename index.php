@@ -1,73 +1,114 @@
-
 <?php
-require_once "conexao.php";
 
-// Busca os trabalhos publicados e os nomes dos artistas
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+require_once __DIR__ . "/conexao.php";
+
+$usuarioLogado = isset($_SESSION["usuario_id"])
+    ? (int) $_SESSION["usuario_id"]
+    : 0;
+
+function limpar($texto) {
+    return htmlspecialchars(
+        (string) $texto,
+        ENT_QUOTES,
+        "UTF-8"
+    );
+}
+
+function categoriaFiltro($categoria) {
+    $categoria = mb_strtolower(trim($categoria), "UTF-8");
+
+    return strtr($categoria, [
+        "ê" => "e",
+        "é" => "e",
+        "á" => "a",
+        "ã" => "a",
+        "ç" => "c",
+        " " => "-"
+    ]);
+}
+
+// BUSCA DOS TRABALHOS E DAS CURTIDAS
 $sql = "SELECT
             trabalhos.id,
             trabalhos.titulo,
             trabalhos.descricao,
             trabalhos.categoria,
             trabalhos.foto,
-            usuarios.nome AS artista
+            usuarios.nome AS artista,
+
+            (
+                SELECT COUNT(*)
+                FROM curtidas
+                WHERE curtidas.publicacao_id = trabalhos.id
+            ) AS total_curtidas,
+
+            (
+                SELECT COUNT(*)
+                FROM curtidas
+                WHERE curtidas.publicacao_id = trabalhos.id
+                AND curtidas.usuario_id = :usuario_id
+            ) AS usuario_curtiu
+
         FROM trabalhos
+
         INNER JOIN usuarios
             ON trabalhos.usuario_id = usuarios.id
+
         ORDER BY trabalhos.criado_em DESC";
 
 $stmt = $conexao->prepare($sql);
-$stmt->execute();
+
+$stmt->execute([
+    ":usuario_id" => $usuarioLogado
+]);
 
 $trabalhos = $stmt->fetchAll();
 
-// Função para proteger os textos exibidos na página
-function limpar($texto) {
-    return htmlspecialchars((string)$texto, ENT_QUOTES, 'UTF-8');
-}
 
-// Prepara a categoria para os filtros
-function categoriaFiltro($categoria) {
-    $categoria = mb_strtolower(trim($categoria), 'UTF-8');
-
-    return strtr($categoria, [
-        'ê' => 'e',
-        'é' => 'e',
-        'á' => 'a',
-        'ã' => 'a',
-        'ç' => 'c',
-        ' ' => '-'
-    ]);
-}
 ?>
 
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>MOIRAS | Arte feita à mão</title>
 
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
     <header id="topo">
+
         <h1>MOIRAS</h1>
+
         <p>Arte feita à mão, histórias compartilhadas.</p>
+
     </header>
 
+    <!-- MENU -->
     <nav class="menu">
+
         <a href="#inicio">Início</a>
         <a href="#explorar">Explorar</a>
         <a href="#artistas">Artistas</a>
         <a href="#categorias">Categorias</a>
         <a href="#sobre">Sobre</a>
+
     </nav>
 
+    <!-- PESQUISA -->
     <section class="barra-pesquisa">
+
         <input
             type="text"
             id="pesquisa"
@@ -78,6 +119,7 @@ function categoriaFiltro($categoria) {
         <button type="button" id="botao-pesquisa">
             Pesquisar
         </button>
+
     </section>
 
     <main>
@@ -104,9 +146,12 @@ function categoriaFiltro($categoria) {
             </button>
 
             <p class="mensagem-entrar">
+
                 Já conhece o MOIRAS?<br>
+
                 Entre na sua conta e continue compartilhando
                 sua criatividade!
+
             </p>
 
             <button
@@ -175,6 +220,7 @@ function categoriaFiltro($categoria) {
                             data-categoria="<?php echo limpar(categoriaFiltro($trabalho['categoria'])); ?>"
                         >
 
+                            <!-- FOTO -->
                             <div class="imagem-publicacao">
 
                                 <img
@@ -185,7 +231,12 @@ function categoriaFiltro($categoria) {
 
                             </div>
 
+                            <!-- CONTEÚDO -->
                             <div class="conteudo-publicacao">
+
+                                <span class="categoria-publicacao">
+                                    <?php echo limpar($trabalho['categoria']); ?>
+                                </span>
 
                                 <h3>
                                     <?php echo limpar($trabalho['titulo']); ?>
@@ -195,17 +246,58 @@ function categoriaFiltro($categoria) {
                                     <?php echo limpar($trabalho['descricao']); ?>
                                 </p>
 
-                                <span>
+                                <span class="nome-artista">
                                     Por <?php echo limpar($trabalho['artista']); ?>
                                 </span>
 
-                                <button
-                                    type="button"
-                                    class="botao-curtir"
-                                    aria-pressed="false"
-                                >
-                                    ♡ Curtir
-                                </button>
+                                <!-- CURTIDAS -->
+                                <div class="acoes-publicacao">
+
+                                    <?php if ($usuarioLogado > 0): ?>
+
+                                        <form action="curtir.php" method="POST">
+
+                                            <input
+                                                type="hidden"
+                                                name="trabalho_id"
+                                                value="<?php echo (int) $trabalho['id']; ?>"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="botao-curtir"
+                                                aria-pressed="<?php echo $trabalho['usuario_curtiu'] ? 'true' : 'false'; ?>"
+                                            >
+
+                                                <?php if ($trabalho['usuario_curtiu']): ?>
+
+                                                    ♥ Curtido
+
+                                                <?php else: ?>
+
+                                                    ♡ Curtir
+
+                                                <?php endif; ?>
+
+                                                (<?php echo (int) $trabalho['total_curtidas']; ?>)
+
+                                            </button>
+
+                                        </form>
+
+                                    <?php else: ?>
+
+                                        <a
+                                            href="login.html"
+                                            class="botao-curtir"
+                                        >
+                                            ♡ Entre para curtir
+                                            (<?php echo (int) $trabalho['total_curtidas']; ?>)
+                                        </a>
+
+                                    <?php endif; ?>
+
+                                </div>
 
                             </div>
 
@@ -216,8 +308,10 @@ function categoriaFiltro($categoria) {
                 <?php else: ?>
 
                     <p class="mensagem-vazia">
+
                         Ainda não temos trabalhos publicados.
                         Seja a primeira pessoa a compartilhar sua arte!
+
                     </p>
 
                 <?php endif; ?>
@@ -241,18 +335,27 @@ function categoriaFiltro($categoria) {
             <div class="lista-artistas">
 
                 <article class="artista">
+
                     <h3>Lari</h3>
+
                     <p>Especialidade: Crochê</p>
+
                 </article>
 
                 <article class="artista">
+
                     <h3>Maria Criativa</h3>
+
                     <p>Especialidade: Amigurumi</p>
+
                 </article>
 
                 <article class="artista">
+
                     <h3>Clara Faz à Mão</h3>
+
                     <p>Especialidade: Bordado</p>
+
                 </article>
 
             </div>
@@ -295,4 +398,6 @@ function categoriaFiltro($categoria) {
     <script src="script.js"></script>
 
 </body>
+
 </html>
+
