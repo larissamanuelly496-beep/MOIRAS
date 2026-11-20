@@ -2,6 +2,8 @@ services:
   web:
     build: .
     container_name: moiras_php
+    environment:
+      MOIRAS_DB_PASSWORD: ${MOIRAS_DB_PASSWORD}
     ports:
       - "8080:80"
     volumes:

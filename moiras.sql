@@ -3,9 +3,9 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: db:3306
--- Tempo de geração: 23/10/2026 às 11:34
+-- Tempo de geração: 20/11/2026 às 17:21
 -- Versão do servidor: 8.0.46
--- Versão do PHP: 8.3.36
+-- Versão do PHP: 8.3.32
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -91,7 +91,8 @@ CREATE TABLE `perfis` (
 
 INSERT INTO `perfis` (`id`, `usuario_id`, `foto`, `biografia`, `especialidades`, `atualizado_em`) VALUES
 (1, 1, NULL, NULL, NULL, '2026-10-23 11:31:45'),
-(2, 2, 'uploads/perfis/usuario_2_2ddc775ebc8932de.jpg', NULL, NULL, '2026-10-23 11:31:52');
+(2, 2, 'uploads/perfis/usuario_2_2ddc775ebc8932de.jpg', NULL, NULL, '2026-10-23 11:31:52'),
+(4, 3, 'uploads/perfis/usuario_3_b17b58476e39e357.jpg', NULL, NULL, '2026-11-20 17:19:51');
 
 -- --------------------------------------------------------
 
@@ -120,7 +121,23 @@ CREATE TABLE `seguidores` (
   `seguidor_id` int UNSIGNED NOT NULL,
   `seguido_id` int UNSIGNED NOT NULL,
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Estrutura para tabela `trabalhos`
+--
+
+CREATE TABLE `trabalhos` (
+  `id` int UNSIGNED NOT NULL,
+  `usuario_id` int UNSIGNED NOT NULL,
+  `titulo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `descricao` text COLLATE utf8mb4_unicode_ci,
+  `categoria` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `foto` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -130,9 +147,9 @@ CREATE TABLE `seguidores` (
 
 CREATE TABLE `usuarios` (
   `id` int UNSIGNED NOT NULL,
-  `nome` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `email` varchar(190) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `senha` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `nome` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `senha` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -142,7 +159,8 @@ CREATE TABLE `usuarios` (
 
 INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `criado_em`) VALUES
 (1, 'jasss', 'jasss2007@gmail.com', '$2y$10$My4wIcI2G0lMU6Jc0n6vMuVlJeOmMPVt31Cfo2qF17YAUYi6Ti23u', '2026-10-23 10:57:24'),
-(2, 'larissa', 'larissamanuelly496@gmail.com', '$2y$10$7LCpQ/X3dTMoYMsdRKFooOboyJIEQWJNM.xJmG32PXBg2uPnJInEi', '2026-10-23 11:14:49');
+(2, 'larissa', 'larissamanuelly496@gmail.com', '$2y$10$7LCpQ/X3dTMoYMsdRKFooOboyJIEQWJNM.xJmG32PXBg2uPnJInEi', '2026-10-23 11:14:49'),
+(3, 'jasmini', 'jasminibecker2@gmail.com', '$2y$10$qH5YmQMvd349q4hac36FjuSuVVvknwgqdBBOUeDqXQ9UG.eotxZqm', '2026-11-20 17:19:14');
 
 --
 -- Índices para tabelas despejadas
@@ -196,6 +214,13 @@ ALTER TABLE `seguidores`
   ADD KEY `fk_seguidos_usuario` (`seguido_id`);
 
 --
+-- Índices de tabela `trabalhos`
+--
+ALTER TABLE `trabalhos`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_trabalhos_usuario` (`usuario_id`);
+
+--
 -- Índices de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
@@ -228,7 +253,7 @@ ALTER TABLE `curtidas`
 -- AUTO_INCREMENT de tabela `perfis`
 --
 ALTER TABLE `perfis`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT de tabela `publicacoes`
@@ -243,10 +268,16 @@ ALTER TABLE `seguidores`
   MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT de tabela `trabalhos`
+--
+ALTER TABLE `trabalhos`
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- Restrições para tabelas despejadas
@@ -285,6 +316,12 @@ ALTER TABLE `publicacoes`
 ALTER TABLE `seguidores`
   ADD CONSTRAINT `fk_seguidores_usuario` FOREIGN KEY (`seguidor_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_seguidos_usuario` FOREIGN KEY (`seguido_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
+
+--
+-- Restrições para tabelas `trabalhos`
+--
+ALTER TABLE `trabalhos`
+  ADD CONSTRAINT `fk_trabalhos_usuarios` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
