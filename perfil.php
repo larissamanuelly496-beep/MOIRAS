@@ -19,8 +19,37 @@ $email = htmlspecialchars(
     "UTF-8"
 );
 
-// CARREGAR FOTO DE PERFIL
+// CARREGAR DADOS DO PERFIL
 $caminhoFoto = "";
+$biografia = "";
+
+try {
+    $consulta = $conexao->prepare(
+       "SELECT foto, especialidades FROM perfis WHERE usuario_id = :usuario_id LIMIT 1"
+    );
+
+    $consulta->execute([
+        ":usuario_id" => $usuarioId
+    ]);
+
+    $perfil = $consulta->fetch(PDO::FETCH_ASSOC);
+
+    if ($perfil) {
+        $biografia = $perfil["biografia"] ?? "";
+$especialidadesPerfil = array_filter(
+    array_map("trim", explode(",", $perfil["especialidades"] ?? ""))
+);
+        if (!empty($perfil["foto"])) {
+            $arquivoFoto = __DIR__ . "/" . $perfil["foto"];
+
+            if (is_file($arquivoFoto)) {
+                $caminhoFoto = $perfil["foto"];
+            }
+        }
+    }
+} catch (PDOException $erro) {
+    error_log("Erro ao carregar perfil: " . $erro->getMessage());
+}
 
 try {
     $consulta = $conexao->prepare(
@@ -227,11 +256,11 @@ function caminhoFotoTrabalho($foto) {
         <p>Arte feita à mão, histórias compartilhadas.</p>
     </header>
 
-    <nav class="menu">
-        <a href="index.html">Início</a>
-        <a href="index.html#explorar">Explorar</a>
-        <a href="perfil.php">Meu perfil</a>
-    </nav>
+<nav class="menu">
+    <a href="index.php">Início</a>
+    <a href="index.php#explorar">Explorar</a>
+    <a href="perfil.php">Meu perfil</a>
+</nav>
 
     <main class="pagina-perfil">
 
@@ -275,7 +304,7 @@ function caminhoFotoTrabalho($foto) {
                     <input
                         type="file"
                         name="foto"
-                        id="escolher-foto"
+                        i
                         accept=".jpg,.jpeg,.png,.webp"
                         hidden
                         required
@@ -292,21 +321,20 @@ function caminhoFotoTrabalho($foto) {
                 <?= $email ?>
             </p>
 
-            <p class="bio-perfil">
-                Este é o seu espaço na MOIRAS!
-                Compartilhe sua criatividade e mostre
-                ao mundo a beleza da sua arte feita à mão.
-            </p>
-
-            <div class="especialidades">
-                <span>Artesanato</span>
-                <span>Criatividade</span>
-                <span>Feito à mão</span>
+         <p class="bio-perfil">
+    <?= escapar($biografia ?: "Conte um pouquinho sobre você e suas criações!") ?>
+</p>
+        <div class="especialidades">
+    <?php if (!empty($especialidadesPerfil)): ?>
+        <?php foreach ($especialidadesPerfil as $especialidade): ?>
+            <span><?= escapar($especialidade) ?></span>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <span>Nenhuma especialidade selecionada</span>
+    <?php endif; ?>
+</div>
             </div>
-
-            <button type="button" id="editar-perfil">
-                Editar perfil
-            </button>
+<a href="editar-perfil.php" id="editar-perfil">Editar perfil</a>
 
         </section>
 
@@ -433,21 +461,7 @@ function caminhoFotoTrabalho($foto) {
     </main>
 
     <script>
-        // EDIÇÃO TEMPORÁRIA DA BIOGRAFIA
-        const botaoEditar = document.getElementById("editar-perfil");
-        const biografia = document.querySelector(".bio-perfil");
-
-        botaoEditar.addEventListener("click", function () {
-            const novaBio = prompt(
-                "Escreva uma nova biografia:",
-                biografia.textContent.trim()
-            );
-
-            if (novaBio !== null && novaBio.trim() !== "") {
-                biografia.textContent = novaBio.trim();
-            }
-        });
-
+  
         // ESCOLHA E ENVIO DA FOTO DE PERFIL
         const escolherFoto = document.getElementById("escolher-foto");
         const imagemPerfil = document.getElementById("imagem-perfil");

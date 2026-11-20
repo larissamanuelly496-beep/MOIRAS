@@ -1294,3 +1294,130 @@ img.foto-perfil {
     text-align: center;
     padding: 30px;
 }
+
+/* ==============================
+   SEÇÃO DE ARTISTAS - MOIRAS
+============================== */
+
+.secao-artistas {
+    padding: 65px 35px;
+    margin: 45px auto;
+    width: 94%;
+    background: #111111;
+    border: 1px solid #49404e;
+    border-radius: 26px;
+    text-align: center;
+}
+
+.secao-artistas h2 {
+    color: #e5b8ff;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.descricao-artistas {
+    color: #c5afd8;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 650px;
+    margin: 0 auto 40px;
+}
+
+.lista-artistas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 280px));
+    justify-content: center;
+    gap: 25px;
+    margin-top: 30px;
+}
+
+.artista {
+    background: linear-gradient(145deg, #211b27, #17131b);
+    border: 1px solid #594766;
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.artista:hover {
+    transform: translateY(-7px);
+    border-color: #c18be8;
+}
+
+.foto-artista {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.foto-artista img,
+.avatar-artista {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #b77cda;
+}
+
+.avatar-artista {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eadcf5;
+    color: #8753a8;
+    font-size: 42px;
+    font-weight: bold;
+}
+
+.artista h3 {
+    color: #ffffff;
+    font-size: 21px;
+    margin: 10px 0 18px;
+}
+
+.etiquetas-especialidades {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.etiquetas-especialidades span {
+    background: #382943;
+    color: #e7c9ff;
+    border: 1px solid #805c96;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.etiquetas-especialidades p {
+    color: #b9a8c4;
+    font-size: 13px;
+}
+
+.artista-plataforma {
+    display: inline-block;
+    color: #d6a8f3;
+    font-size: 12px;
+    border-top: 1px solid #49364f;
+    padding-top: 13px;
+    width: 100%;
+}
+
+@media (max-width: 600px) {
+    .secao-artistas {
+        width: 96%;
+        padding: 40px 15px;
+    }
+
+    .secao-artistas h2 {
+        font-size: 25px;
+    }
+
+    .lista-artistas {
+        grid-template-columns: 1fr;
+    }
+}

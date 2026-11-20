@@ -322,43 +322,185 @@ $trabalhos = $stmt->fetchAll();
 
 
         <!-- ARTISTAS -->
-        <section id="artistas" class="secao-artistas">
+       
+<section id="artistas" class="secao-artistas">
 
-            <h2>Conheça nossos artistas</h2>
+    <h2>Conheça nossos artistas</h2>
 
-            <p>
-                Cada artista tem uma história e um talento especial.
-                No MOIRAS, valorizamos quem transforma criatividade
-                em arte feita à mão.
+    <p class="descricao-artistas">
+        Cada artista tem uma história e um talento especial.
+        Conheça quem transforma criatividade em arte feita à mão.
+    </p>
+
+    <?php
+    $artistas = [];
+
+    try {
+        $consultaArtistas = $conexao->query("
+            SELECT
+                usuarios.id,
+                usuarios.nome,
+                perfis.foto,
+                perfis.especialidades
+            FROM usuarios
+            LEFT JOIN perfis
+                ON perfis.usuario_id = usuarios.id
+            ORDER BY usuarios.nome ASC
+        ");
+
+        $artistas = $consultaArtistas->fetchAll(PDO::FETCH_ASSOC);
+
+    } catch (PDOException $erro) {
+        error_log($erro->getMessage());
+    }
+    ?>
+
+    <div class="lista-artistas">
+
+        <?php foreach ($artistas as $artista): ?>
+
+            <?php
+            $especialidades = array_filter(
+                array_map(
+                    "trim",
+                    explode(",", $artista["especialidades"] ?? "")
+                )
+            );
+
+            $fotoArtista = $artista["foto"] ?? "";
+            $caminhoFoto = __DIR__ . "/" . $fotoArtista;
+            ?>
+
+            <article class="artista">
+
+                <div class="foto-artista">
+
+                    <?php if (
+                        !empty($fotoArtista) &&
+                        is_file($caminhoFoto)
+                    ): ?>
+
+                        <img
+                            src="<?= limpar($fotoArtista) ?>"
+                            alt="Foto de <?= limpar($artista["nome"]) ?>"
+                            loading="lazy"
+                        >
+
+                    <?php else: ?>
+
+                        <div class="avatar-artista">
+                            <?= limpar(mb_strtoupper(
+                                mb_substr($artista["nome"], 0, 1, "UTF-8"),
+                                "UTF-8"
+                            )) ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+                <h3><?= limpar($artista["nome"]) ?></h3>
+
+                <div class="etiquetas-especialidades">
+
+                    <?php if (!empty($especialidades)): ?>
+
+                        <?php foreach ($especialidades as $especialidade): ?>
+
+                            <span>
+                                <?= limpar($especialidade) ?>
+                            </span>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <p>Especialidades ainda não informadas.</p>
+
+                    <?php endif; ?>
+
+                </div>
+
+                <span class="artista-plataforma">
+                    Artista MOIRAS
+                </span>
+
+            </article>
+
+        <?php endforeach; ?>
+
+        <?php if (empty($artistas)): ?>
+
+            <p class="mensagem-vazia">
+                Ainda não temos artistas cadastrados.
+                Seja a primeira pessoa a fazer parte da MOIRAS!
             </p>
 
-            <div class="lista-artistas">
+        <?php endif; ?>
 
-                <article class="artista">
+    </div>
 
-                    <h3>Lari</h3>
+</section>
 
-                    <p>Especialidade: Crochê</p>
 
-                </article>
 
-                <article class="artista">
+<?php
+$artistas = [];
 
-                    <h3>Maria Criativa</h3>
+try {
+    $consultaArtistas = $conexao->query("
+        SELECT
+            usuarios.nome,
+            perfis.especialidades
+        FROM usuarios
+        LEFT JOIN perfis
+            ON perfis.usuario_id = usuarios.id
+        ORDER BY usuarios.nome ASC
+    ");
 
-                    <p>Especialidade: Amigurumi</p>
+    $artistas = $consultaArtistas->fetchAll(PDO::FETCH_ASSOC);
 
-                </article>
+} catch (PDOException $erro) {
+    error_log($erro->getMessage());
+}
+?>
 
-                <article class="artista">
+<div class="lista-artistas">
 
-                    <h3>Clara Faz à Mão</h3>
+    <?php foreach ($artistas as $artista): ?>
+        <article class="artista">
 
-                    <p>Especialidade: Bordado</p>
+            <h3>
+                <?= htmlspecialchars($artista["nome"], ENT_QUOTES, "UTF-8") ?>
+            </h3>
 
-                </article>
+            <?php
+            $especialidades = array_filter(
+                array_map(
+                    "trim",
+                    explode(",", $artista["especialidades"] ?? "")
+                )
+            );
+            ?>
 
-            </div>
+            <?php if (!empty($especialidades)): ?>
+                <p>
+                    Especialidades:
+                    <?= htmlspecialchars(implode(", ", $especialidades), ENT_QUOTES, "UTF-8") ?>
+                </p>
+            <?php else: ?>
+                <p>Especialidades ainda não informadas.</p>
+            <?php endif; ?>
+
+        </article>
+    <?php endforeach; ?>
+
+    <?php if (empty($artistas)): ?>
+        <p>Ainda não temos artistas cadastrados.</p>
+    <?php endif; ?>
+
+</div>
+
 
         </section>
 
