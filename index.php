@@ -10,6 +10,7 @@ $usuarioLogado = isset($_SESSION["usuario_id"])
     ? (int) $_SESSION["usuario_id"]
     : 0;
 
+// PROTEGER TEXTOS
 function limpar($texto) {
     return htmlspecialchars(
         (string) $texto,
@@ -18,14 +19,24 @@ function limpar($texto) {
     );
 }
 
+// NORMALIZAR CATEGORIAS PARA OS FILTROS
 function categoriaFiltro($categoria) {
     $categoria = mb_strtolower(trim($categoria), "UTF-8");
 
     return strtr($categoria, [
-        "ê" => "e",
-        "é" => "e",
+
         "á" => "a",
+        "à" => "a",
+        "â" => "a",
         "ã" => "a",
+        "é" => "e",
+        "ê" => "e",
+        "í" => "i",
+        "ó" => "o",
+        "ô" => "o",
+        "õ" => "o",
+        "ú" => "u",
+        "ü" => "u",
         "ç" => "c",
         " " => "-"
     ]);
@@ -66,8 +77,7 @@ $stmt->execute([
     ":usuario_id" => $usuarioLogado
 ]);
 
-$trabalhos = $stmt->fetchAll();
-
+$trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
@@ -87,6 +97,7 @@ $trabalhos = $stmt->fetchAll();
 
 <body>
 
+    <!-- CABEÇALHO -->
     <header id="topo">
 
         <h1>MOIRAS</h1>
@@ -169,9 +180,7 @@ $trabalhos = $stmt->fetchAll();
 
             <h2>Explore o mundo do artesanato</h2>
 
-            <p>
-                Encontre trabalhos feitos com carinho.
-            </p>
+            <p>Encontre trabalhos feitos com carinho.</p>
 
             <div class="lista-categorias">
 
@@ -180,9 +189,9 @@ $trabalhos = $stmt->fetchAll();
                     <h3>Crochê</h3>
                 </article>
 
-                <article class="categoria" data-categoria="amigurumi">
+                <article class="categoria" data-categoria="trico">
                     <span></span>
-                    <h3>Amigurumi</h3>
+                    <h3>Tricô</h3>
                 </article>
 
                 <article class="categoria" data-categoria="bordado">
@@ -193,6 +202,66 @@ $trabalhos = $stmt->fetchAll();
                 <article class="categoria" data-categoria="costura">
                     <span></span>
                     <h3>Costura</h3>
+                </article>
+
+                <article class="categoria" data-categoria="macrame">
+                    <span></span>
+                    <h3>Macramê</h3>
+                </article>
+
+                <article class="categoria" data-categoria="ceramica">
+                    <span></span>
+                    <h3>Cerâmica</h3>
+                </article>
+
+                <article class="categoria" data-categoria="pintura">
+                    <span></span>
+                    <h3>Pintura</h3>
+                </article>
+
+                <article class="categoria" data-categoria="amigurumi">
+                    <span></span>
+                    <h3>Amigurumi</h3>
+                </article>
+
+                <article class="categoria" data-categoria="papelaria-artesanal">
+                    <span></span>
+                    <h3>Papelaria artesanal</h3>
+                </article>
+
+                <article class="categoria" data-categoria="sabonetes-artesanais">
+                    <span></span>
+                    <h3>Sabonetes artesanais</h3>
+                </article>
+
+                <article class="categoria" data-categoria="velas-artesanais">
+                    <span></span>
+                    <h3>Velas artesanais</h3>
+                </article>
+
+                <article class="categoria" data-categoria="bijuterias-e-acessorios">
+                    <span></span>
+                    <h3>Bijuterias e acessórios</h3>
+                </article>
+
+                <article class="categoria" data-categoria="reciclagem-criativa">
+                    <span></span>
+                    <h3>Reciclagem criativa</h3>
+                </article>
+
+                <article class="categoria" data-categoria="marcenaria-artesanal">
+                    <span></span>
+                    <h3>Marcenaria artesanal</h3>
+                </article>
+
+                <article class="categoria" data-categoria="artesanato-em-madeira">
+                    <span></span>
+                    <h3>Artesanato em madeira</h3>
+                </article>
+
+                <article class="categoria" data-categoria="artesanato-em-tecido">
+                    <span></span>
+                    <h3>Artesanato em tecido</h3>
                 </article>
 
             </div>
@@ -216,6 +285,7 @@ $trabalhos = $stmt->fetchAll();
                     <?php foreach ($trabalhos as $trabalho): ?>
 
                         <article
+                            id="trabalho-<?php echo (int) $trabalho['id']; ?>"
                             class="publicacao"
                             data-categoria="<?php echo limpar(categoriaFiltro($trabalho['categoria'])); ?>"
                         >
@@ -320,124 +390,133 @@ $trabalhos = $stmt->fetchAll();
 
         </section>
 
+        <!-- ARTISTAS -->
+        <section id="artistas" class="secao-artistas">
 
-<!-- ARTISTAS -->
-<section id="artistas" class="secao-artistas">
+            <h2>Conheça nossos artistas</h2>
 
-    <h2>Conheça nossos artistas</h2>
-
-    <p class="descricao-artistas">
-        Cada artista tem uma história e um talento especial.
-        Conheça quem transforma criatividade em arte feita à mão.
-    </p>
-
-    <?php
-    $artistas = [];
-
-    try {
-        $consultaArtistas = $conexao->query("
-            SELECT
-                usuarios.id,
-                usuarios.nome,
-                perfis.foto,
-                perfis.especialidades
-            FROM usuarios
-            LEFT JOIN perfis
-                ON perfis.usuario_id = usuarios.id
-            ORDER BY usuarios.nome ASC
-        ");
-
-        $artistas = $consultaArtistas->fetchAll(PDO::FETCH_ASSOC);
-
-    } catch (PDOException $erro) {
-        error_log($erro->getMessage());
-    }
-    ?>
-
-    <div class="lista-artistas">
-
-        <?php foreach ($artistas as $artista): ?>
-
-            <?php
-            $especialidades = array_filter(
-                array_map(
-                    "trim",
-                    explode(",", $artista["especialidades"] ?? "")
-                )
-            );
-
-            $fotoArtista = $artista["foto"] ?? "";
-            $caminhoFoto = __DIR__ . "/" . $fotoArtista;
-            ?>
-
-            <article class="artista">
-
-                <div class="foto-artista">
-
-                    <?php if (
-                        !empty($fotoArtista) &&
-                        is_file($caminhoFoto)
-                    ): ?>
-
-                        <img
-                            src="<?= limpar($fotoArtista) ?>"
-                            alt="Foto de <?= limpar($artista["nome"]) ?>"
-                            loading="lazy"
-                        >
-
-                    <?php else: ?>
-
-                        <div class="avatar-artista">
-                            <?= limpar(mb_strtoupper(
-                                mb_substr($artista["nome"], 0, 1, "UTF-8"),
-                                "UTF-8"
-                            )) ?>
-                        </div>
-
-                    <?php endif; ?>
-
-                </div>
-
-                <h3><?= limpar($artista["nome"]) ?></h3>
-
-                <div class="etiquetas-especialidades">
-
-                    <?php if (!empty($especialidades)): ?>
-
-                        <?php foreach ($especialidades as $especialidade): ?>
-                            <span><?= limpar($especialidade) ?></span>
-                        <?php endforeach; ?>
-
-                    <?php else: ?>
-
-                        <p>Especialidades ainda não informadas.</p>
-
-                    <?php endif; ?>
-
-                </div>
-
-                <span class="artista-plataforma">
-                    Artista MOIRAS
-                </span>
-
-            </article>
-
-        <?php endforeach; ?>
-
-        <?php if (empty($artistas)): ?>
-
-            <p class="mensagem-vazia">
-                Ainda não temos artistas cadastrados.
-
+            <p class="descricao-artistas">
+                Cada artista tem uma história e um talento especial.
+                Conheça quem transforma criatividade em arte feita à mão.
             </p>
 
-        <?php endif; ?>
+            <?php
 
-    </div>
+            $artistas = [];
 
-    
-</section>
+            try {
 
+                $consultaArtistas = $conexao->query("
+                    SELECT
+                        usuarios.id,
+                        usuarios.nome,
+                        perfis.foto,
+                        perfis.especialidades
+                    FROM usuarios
+                    LEFT JOIN perfis
+                        ON perfis.usuario_id = usuarios.id
+                    ORDER BY usuarios.nome ASC
+                ");
+
+                $artistas = $consultaArtistas->fetchAll(PDO::FETCH_ASSOC);
+
+            } catch (PDOException $erro) {
+
+                error_log($erro->getMessage());
+
+            }
+
+            ?>
+
+            <div class="lista-artistas">
+
+                <?php foreach ($artistas as $artista): ?>
+
+                    <?php
+
+                    $especialidades = array_filter(
+                        array_map(
+                            "trim",
+                            explode(",", $artista["especialidades"] ?? "")
+                        )
+                    );
+
+                    $fotoArtista = $artista["foto"] ?? "";
+                    $caminhoFoto = __DIR__ . "/" . $fotoArtista;
+
+                    ?>
+
+                    <article class="artista">
+
+                        <div class="foto-artista">
+
+                            <?php if (
+                                !empty($fotoArtista) &&
+                                is_file($caminhoFoto)
+                            ): ?>
+
+                                <img
+                                    src="<?= limpar($fotoArtista) ?>"
+                                    alt="Foto de <?= limpar($artista["nome"]) ?>"
+                                    loading="lazy"
+                                >
+
+                            <?php else: ?>
+
+                                <div class="avatar-artista">
+
+                                    <?= limpar(mb_strtoupper(
+                                        mb_substr($artista["nome"], 0, 1, "UTF-8"),
+                                        "UTF-8"
+                                    )) ?>
+
+                                </div>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <h3><?= limpar($artista["nome"]) ?></h3>
+
+                        <div class="etiquetas-especialidades">
+
+                            <?php if (!empty($especialidades)): ?>
+
+                                <?php foreach ($especialidades as $especialidade): ?>
+
+                                    <span>
+                                        <?= limpar($especialidade) ?>
+                                    </span>
+
+                                <?php endforeach; ?>
+
+                            <?php else: ?>
+
+                                <p>Especialidades ainda não informadas.</p>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <span class="artista-plataforma">
+                            Artista MOIRAS
+                        </span>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+                <?php if (empty($artistas)): ?>
+
+                    <p class="mensagem-vazia">
+                        Ainda não temos artistas cadastrados.
+                    </p>
+
+                <?php endif; ?>
+
+            </div>
+
+        </section>
 
         <!-- SOBRE -->
         <section id="sobre" class="secao-sobre">

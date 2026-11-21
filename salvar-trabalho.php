@@ -27,7 +27,15 @@ if ($titulo === "" || $categoria === "") {
 }
 
 if (!isset($_FILES["foto"]) || $_FILES["foto"]["error"] !== UPLOAD_ERR_OK) {
-    exit("Erro ao enviar a foto. Tente novamente.");
+   if (!isset($_FILES["foto"])) {
+    exit("A foto não chegou ao servidor. Verifique o formulário.");
+}
+
+$foto = $_FILES["foto"];
+
+if ($foto["error"] !== UPLOAD_ERR_OK) {
+    exit("Erro no envio da foto. Código: " . $foto["error"]);
+}
 }
 
 $foto = $_FILES["foto"];

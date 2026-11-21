@@ -1,6 +1,10 @@
 <?php
-session_start();
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+// Verificar se o usuário está conectado
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.html");
     exit;
@@ -10,6 +14,14 @@ require_once __DIR__ . "/conexao.php";
 
 $usuarioId = (int) $_SESSION["usuario_id"];
 
+// Token de segurança
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
+$csrfToken = $_SESSION["csrf_token"];
+
+// Dados do usuário
 $nomeOriginal = $_SESSION["usuario_nome"] ?? "Artesão";
 $nome = htmlspecialchars($nomeOriginal, ENT_QUOTES, "UTF-8");
 
@@ -18,6 +30,15 @@ $email = htmlspecialchars(
     ENT_QUOTES,
     "UTF-8"
 );
+
+// Função para proteger textos exibidos na página
+function escapar($valor) {
+    return htmlspecialchars(
+        (string) $valor,
+        ENT_QUOTES,
+        "UTF-8"
+    );
+}
 
 // CARREGAR DADOS DO PERFIL
 $caminhoFoto = "";
@@ -61,11 +82,7 @@ try {
     error_log("Erro ao carregar perfil: " . $erro->getMessage());
 }
 
-$caminhoFotoSeguro = htmlspecialchars(
-    $caminhoFoto,
-    ENT_QUOTES,
-    "UTF-8"
-);
+
 
 // INICIAL PARA PERFIL SEM FOTO
 $nomeLimpo = trim($nomeOriginal);
@@ -81,11 +98,7 @@ if ($inicial === "") {
     $inicial = "M";
 }
 
-$inicialSegura = htmlspecialchars(
-    $inicial,
-    ENT_QUOTES,
-    "UTF-8"
-);
+$inicialSegura = escapar($inicial);
 
 // CARREGAR TRABALHOS DO USUÁRIO
 $trabalhos = [];
@@ -108,14 +121,7 @@ try {
     error_log("Erro ao carregar trabalhos: " . $erro->getMessage());
 }
 
-function escapar($valor) {
-    return htmlspecialchars(
-        (string) $valor,
-        ENT_QUOTES,
-        "UTF-8"
-    );
-}
-
+// VALIDAR CAMINHO DA FOTO DO TRABALHO
 function caminhoFotoTrabalho($foto) {
     $caminho = ltrim((string) $foto, "/");
 
@@ -141,6 +147,7 @@ function caminhoFotoTrabalho($foto) {
 <html lang="pt-BR">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -149,6 +156,33 @@ function caminhoFotoTrabalho($foto) {
     <link rel="stylesheet" href="style.css">
 
     <style>
+
+        /* BOTÃO ADICIONAR TRABALHO */
+        .lista-categorias {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        .botao-adicionar-trabalho {
+            display: inline-block;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 25px;
+            background: #603080;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .botao-adicionar-trabalho:hover {
+            background: #7945a0;
+        }
+
+        /* TRABALHOS PUBLICADOS */
         .lista-trabalhos-publicados {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -179,7 +213,7 @@ function caminhoFotoTrabalho($foto) {
         }
 
         .informacoes-trabalho h3 {
-            margin-top: 0;
+            margin-top: 12px;
             color: #603080;
         }
 
@@ -197,30 +231,7 @@ function caminhoFotoTrabalho($foto) {
             overflow-wrap: anywhere;
         }
 
-        .botoes-categorias {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .botao-adicionar-trabalho {
-            display: inline-block;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 25px;
-            background: #603080;
-            color: white;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .botao-adicionar-trabalho:hover {
-            background: #7945a0;
-        }
-
+        /* MENSAGEM SEM TRABALHOS */
         .mensagem-sem-trabalhos {
             margin: 30px 0;
             padding: 25px;
@@ -229,6 +240,7 @@ function caminhoFotoTrabalho($foto) {
             border-radius: 18px;
         }
 
+        /* MENSAGENS DE STATUS */
         .mensagem-status {
             margin: 20px auto;
             padding: 12px;
@@ -237,7 +249,29 @@ function caminhoFotoTrabalho($foto) {
             background: #f0e4fa;
             color: #603080;
         }
+
+        /* EXCLUIR TRABALHO */
+        .formulario-excluir {
+            margin-top: 15px;
+        }
+
+        .botao-excluir-trabalho {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 20px;
+            background: #a83250;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .botao-excluir-trabalho:hover {
+            background: #85243e;
+        }
+
     </style>
+
 </head>
 
 <body>
@@ -263,7 +297,7 @@ function caminhoFotoTrabalho($foto) {
                 <?php if ($caminhoFoto !== ""): ?>
 
                     <img
-                        src="<?= escapar($caminhoFotoSeguro) ?>"
+                        src="<?= escapar($caminhoFoto) ?>"
                         alt="Foto de perfil de <?= escapar($nomeOriginal) ?>"
                         class="foto-perfil"
                         id="imagem-perfil"
@@ -332,6 +366,7 @@ function caminhoFotoTrabalho($foto) {
                 a beleza da sua arte feita à mão!
             </p>
 
+            <!-- MENSAGEM DE PUBLICAÇÃO -->
             <?php if (
                 isset($_GET["trabalho"]) &&
                 $_GET["trabalho"] === "salvo"
@@ -343,45 +378,27 @@ function caminhoFotoTrabalho($foto) {
 
             <?php endif; ?>
 
-            <!-- CATEGORIAS E BOTÕES -->
+            <!-- MENSAGEM DE EXCLUSÃO -->
+            <?php if (
+                isset($_GET["excluido"]) &&
+                $_GET["excluido"] === "1"
+            ): ?>
+
+                <p class="mensagem-status" role="status">
+                    Trabalho excluído com sucesso! 💜
+                </p>
+
+            <?php endif; ?>
+
+            <!-- BOTÃO PARA ADICIONAR TRABALHO -->
             <div class="lista-categorias">
 
-                <article class="categoria">
-                    <span></span>
-                    <h3>Crochê</h3>
-
-                    <a
-                        href="adicionar-trabalho.php?categoria=Croch%C3%A9"
-                        class="botao-adicionar-trabalho"
-                    >
-                        + Adicionar trabalho
-                    </a>
-                </article>
-
-                <article class="categoria">
-                    <span></span>
-                    <h3>Amigurumi</h3>
-
-                    <a
-                        href="adicionar-trabalho.php?categoria=Amigurumi"
-                        class="botao-adicionar-trabalho"
-                    >
-                        + Adicionar trabalho
-                    </a>
-                </article>
-
-                <article class="categoria">
-                    <span></span>
-                    <h3>Outros trabalhos</h3>
-
-                    <a
-                        href="adicionar-trabalho.php?categoria=Outros%20trabalhos"
-                        class="botao-adicionar-trabalho"
-
-                    >
-                        + Adicionar trabalho
-                    </a>
-                </article>
+                <a
+                    href="adicionar-trabalho.php"
+                    class="botao-adicionar-trabalho"
+                >
+                    + Adicionar trabalho
+                </a>
 
             </div>
 
@@ -442,6 +459,35 @@ function caminhoFotoTrabalho($foto) {
 
                                 <?php endif; ?>
 
+                                <!-- EXCLUIR TRABALHO -->
+                                <form
+                                    action="excluir-trabalho.php"
+                                    method="POST"
+                                    class="formulario-excluir"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir este trabalho? Essa ação não poderá ser desfeita.');"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="trabalho_id"
+                                        value="<?= (int) $trabalho['id'] ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= escapar($csrfToken) ?>"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="botao-excluir-trabalho"
+                                    >
+                                        Excluir trabalho
+                                    </button>
+
+                                </form>
+
                             </div>
 
                         </article>
@@ -457,6 +503,7 @@ function caminhoFotoTrabalho($foto) {
     </main>
 
 
+    
 
 </body>
 </html>

@@ -1,30 +1,58 @@
 <?php
-session_start();
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+// Verifica se o usuário está conectado
 if (!isset($_SESSION["usuario_id"])) {
     header("Location: login.html");
     exit;
 }
 
+// CATEGORIAS DISPONÍVEIS
 $categorias = [
     "Crochê",
+    "Tricô",
+    "Bordado",
+    "Costura",
+    "Macramê",
+    "Cerâmica",
+    "Pintura",
     "Amigurumi",
-    "Outros trabalhos"
+    "Papelaria artesanal",
+    "Sabonetes artesanais",
+    "Velas artesanais",
+    "Bijuterias e acessórios",
+    "Reciclagem criativa",
+    "Marcenaria artesanal",
+    "Artesanato em madeira",
+    "Artesanato em tecido"
 ];
 
+// Recupera a categoria selecionada, se houver
 $categoriaSelecionada = $_GET["categoria"] ?? "";
 
 if (!in_array($categoriaSelecionada, $categorias, true)) {
     $categoriaSelecionada = "";
 }
 
+// Protege os dados exibidos na página
 function escapar($valor) {
-    return htmlspecialchars((string) $valor, ENT_QUOTES, "UTF-8");
+    return htmlspecialchars(
+        (string) $valor,
+        ENT_QUOTES,
+        "UTF-8"
+    );
 }
+
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -33,6 +61,7 @@ function escapar($valor) {
     <link rel="stylesheet" href="style.css">
 
     <style>
+
         .formulario-trabalho {
             box-sizing: border-box;
             width: calc(100% - 30px);
@@ -99,6 +128,11 @@ function escapar($valor) {
             background: #7945a0;
         }
 
+        .formulario-trabalho button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
         .observacao {
             color: #665b70;
             font-size: 14px;
@@ -112,30 +146,42 @@ function escapar($valor) {
             color: #a12645;
             font-size: 14px;
         }
+
     </style>
+
 </head>
 
 <body>
 
-    <header>
+    <!-- CABEÇALHO -->
+    <header id="topo">
+
         <h1>MOIRAS</h1>
+
         <p>Arte feita à mão, histórias compartilhadas.</p>
+
     </header>
 
+    <!-- MENU -->
     <nav class="menu">
-        <a href="index.html">Início</a>
-        <a href="index.html#explorar">Explorar</a>
+
+        <a href="index.php#inicio">Início</a>
+
+        <a href="index.php#explorar">Explorar</a>
+
         <a href="perfil.php">Meu perfil</a>
+
     </nav>
 
     <main class="formulario-trabalho">
 
-        <h2>Adicionar meu trabalho </h2>
+        <h2>Adicionar meu trabalho</h2>
 
         <p>
             Compartilhe sua criatividade com a comunidade MOIRAS!
         </p>
 
+        <!-- FORMULÁRIO -->
         <form
             action="salvar-trabalho.php"
             method="POST"
@@ -143,8 +189,10 @@ function escapar($valor) {
             id="formulario-trabalho"
         >
 
+            <!-- NOME -->
             <label for="titulo">
-                Nome do trabalho: <span class="obrigatorio">*</span>
+                Nome do trabalho:
+                <span class="obrigatorio">*</span>
             </label>
 
             <input
@@ -156,25 +204,39 @@ function escapar($valor) {
                 placeholder="Ex.: Axolote rosa de amigurumi"
             >
 
+            <!-- CATEGORIA -->
             <label for="categoria">
-                Categoria: <span class="obrigatorio">*</span>
+                Categoria:
+                <span class="obrigatorio">*</span>
             </label>
 
-            <select id="categoria" name="categoria" required>
-                <option value="">Selecione uma categoria</option>
+            <select
+                id="categoria"
+                name="categoria"
+                required
+            >
+
+                <option value="">
+                    Selecione uma categoria
+                </option>
 
                 <?php foreach ($categorias as $categoria): ?>
+
                     <option
                         value="<?= escapar($categoria) ?>"
                         <?= $categoriaSelecionada === $categoria ? "selected" : "" ?>
                     >
                         <?= escapar($categoria) ?>
                     </option>
+
                 <?php endforeach; ?>
 
             </select>
 
-            <label for="descricao">Descrição do trabalho:</label>
+            <!-- DESCRIÇÃO -->
+            <label for="descricao">
+                Descrição do trabalho:
+            </label>
 
             <textarea
                 id="descricao"
@@ -184,8 +246,10 @@ function escapar($valor) {
                 placeholder="Conte como você criou essa peça e quais materiais utilizou..."
             ></textarea>
 
+            <!-- FOTO -->
             <label for="foto">
-                Foto do trabalho: <span class="obrigatorio">*</span>
+                Foto do trabalho:
+                <span class="obrigatorio">*</span>
             </label>
 
             <input
@@ -197,41 +261,63 @@ function escapar($valor) {
             >
 
             <p class="observacao">
-                Formatos permitidos: JPG, PNG ou WEBP. Tamanho máximo: 5 MB.
+                Formatos permitidos: JPG, PNG ou WEBP.
+                Tamanho máximo: 5 MB.
             </p>
 
+            <!-- MENSAGEM DE ERRO -->
             <p
                 id="mensagem-erro"
                 class="mensagem-erro"
                 role="alert"
             ></p>
 
-            <button type="submit" id="botao-publicar">
-                Publicar trabalho 
+            <!-- PUBLICAR -->
+            <button
+                type="submit"
+                id="botao-publicar"
+            >
+                Publicar trabalho
             </button>
 
         </form>
 
+        <!-- VOLTAR AO PERFIL -->
         <a href="perfil.php" class="voltar-perfil">
             Voltar ao perfil
         </a>
 
     </main>
 
+    <!-- VALIDAÇÃO DA FOTO -->
     <script>
-        const formulario = document.getElementById("formulario-trabalho");
-        const campoFoto = document.getElementById("foto");
-        const mensagemErro = document.getElementById("mensagem-erro");
-        const botaoPublicar = document.getElementById("botao-publicar");
 
-        formulario.addEventListener("submit", function (evento) {
+        const formulario = document.getElementById(
+            "formulario-trabalho"
+        );
+
+        const campoFoto = document.getElementById("foto");
+
+        const mensagemErro = document.getElementById(
+            "mensagem-erro"
+        );
+
+        const botaoPublicar = document.getElementById(
+            "botao-publicar"
+        );
+
+        formulario.addEventListener("submit", function(evento) {
+
             mensagemErro.textContent = "";
 
             const arquivo = campoFoto.files[0];
 
             if (!arquivo) {
                 evento.preventDefault();
-                mensagemErro.textContent = "Escolha uma foto para o seu trabalho.";
+
+                mensagemErro.textContent =
+                    "Escolha uma foto para o seu trabalho.";
+
                 return;
             }
 
@@ -243,19 +329,27 @@ function escapar($valor) {
 
             if (!tiposPermitidos.includes(arquivo.type)) {
                 evento.preventDefault();
-                mensagemErro.textContent = "Escolha uma imagem JPG, PNG ou WEBP.";
+
+                mensagemErro.textContent =
+                    "Escolha uma imagem JPG, PNG ou WEBP.";
+
                 return;
             }
 
             if (arquivo.size > 5 * 1024 * 1024) {
                 evento.preventDefault();
-                mensagemErro.textContent = "A imagem deve ter no máximo 5 MB.";
+
+                mensagemErro.textContent =
+                    "A imagem deve ter no máximo 5 MB.";
+
                 return;
             }
 
             botaoPublicar.disabled = true;
             botaoPublicar.textContent = "Publicando...";
+
         });
+
     </script>
 
 </body>

@@ -20,6 +20,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $usuario_id = (int) $_SESSION["usuario_id"];
 $trabalho_id = filter_input(INPUT_POST, "trabalho_id", FILTER_VALIDATE_INT);
 
+// Verifica se o ID do trabalho é válido
 if (!$trabalho_id || $trabalho_id <= 0) {
     header("Location: index.php#publicacoes");
     exit;
@@ -49,7 +50,7 @@ try {
     $curtida = $stmt->fetch();
 
     if ($curtida) {
-        // Se já curtiu, remove a curtida
+        // Remove a curtida se ela já existir
         $sql = "DELETE FROM curtidas
                 WHERE usuario_id = :usuario_id
                 AND publicacao_id = :publicacao_id";
@@ -59,8 +60,9 @@ try {
             ":usuario_id" => $usuario_id,
             ":publicacao_id" => $trabalho_id
         ]);
+
     } else {
-        // Se ainda não curtiu, registra a curtida
+        // Registra uma nova curtida
         $sql = "INSERT INTO curtidas (usuario_id, publicacao_id)
                 VALUES (:usuario_id, :publicacao_id)";
 
@@ -71,8 +73,9 @@ try {
         ]);
     }
 
-    header("Location: index.php#publicacoes");
-    exit;
+    // Volta diretamente para o trabalho curtido
+   header("Location: index.php#trabalho-" . $trabalho_id);
+exit;
 
 } catch (PDOException $e) {
     error_log("Erro ao curtir trabalho: " . $e->getMessage());
