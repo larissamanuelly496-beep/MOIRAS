@@ -22,38 +22,11 @@ $email = htmlspecialchars(
 // CARREGAR DADOS DO PERFIL
 $caminhoFoto = "";
 $biografia = "";
+$especialidadesPerfil = [];
 
 try {
     $consulta = $conexao->prepare(
-       "SELECT foto, especialidades FROM perfis WHERE usuario_id = :usuario_id LIMIT 1"
-    );
-
-    $consulta->execute([
-        ":usuario_id" => $usuarioId
-    ]);
-
-    $perfil = $consulta->fetch(PDO::FETCH_ASSOC);
-
-    if ($perfil) {
-        $biografia = $perfil["biografia"] ?? "";
-$especialidadesPerfil = array_filter(
-    array_map("trim", explode(",", $perfil["especialidades"] ?? ""))
-);
-        if (!empty($perfil["foto"])) {
-            $arquivoFoto = __DIR__ . "/" . $perfil["foto"];
-
-            if (is_file($arquivoFoto)) {
-                $caminhoFoto = $perfil["foto"];
-            }
-        }
-    }
-} catch (PDOException $erro) {
-    error_log("Erro ao carregar perfil: " . $erro->getMessage());
-}
-
-try {
-    $consulta = $conexao->prepare(
-        "SELECT foto
+        "SELECT foto, biografia, especialidades
          FROM perfis
          WHERE usuario_id = :usuario_id
          LIMIT 1"
@@ -65,13 +38,25 @@ try {
 
     $perfil = $consulta->fetch(PDO::FETCH_ASSOC);
 
-    if ($perfil && !empty($perfil["foto"])) {
-        $arquivoFoto = __DIR__ . "/" . $perfil["foto"];
+    if ($perfil) {
+        $biografia = $perfil["biografia"] ?? "";
 
-        if (is_file($arquivoFoto)) {
-            $caminhoFoto = $perfil["foto"];
+        $especialidadesPerfil = array_filter(
+            array_map(
+                "trim",
+                explode(",", $perfil["especialidades"] ?? "")
+            )
+        );
+
+        if (!empty($perfil["foto"])) {
+            $arquivoFoto = __DIR__ . "/" . $perfil["foto"];
+
+            if (is_file($arquivoFoto)) {
+                $caminhoFoto = $perfil["foto"];
+            }
         }
     }
+
 } catch (PDOException $erro) {
     error_log("Erro ao carregar perfil: " . $erro->getMessage());
 }
@@ -86,7 +71,10 @@ $caminhoFotoSeguro = htmlspecialchars(
 $nomeLimpo = trim($nomeOriginal);
 
 $inicial = function_exists("mb_substr")
-    ? mb_strtoupper(mb_substr($nomeLimpo, 0, 1, "UTF-8"), "UTF-8")
+    ? mb_strtoupper(
+        mb_substr($nomeLimpo, 0, 1, "UTF-8"),
+        "UTF-8"
+    )
     : strtoupper(substr($nomeLimpo, 0, 1));
 
 if ($inicial === "") {
@@ -131,7 +119,8 @@ function escapar($valor) {
 function caminhoFotoTrabalho($foto) {
     $caminho = ltrim((string) $foto, "/");
 
-    // Aceitar somente arquivos dentro da pasta de trabalhos.
+
+
     if (
         strpos($caminho, "uploads/trabalhos/") !== 0 ||
         strpos($caminho, "..") !== false
@@ -147,6 +136,7 @@ function caminhoFotoTrabalho($foto) {
 }
 
 ?>
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -174,14 +164,15 @@ function caminhoFotoTrabalho($foto) {
             border-radius: 18px;
             box-shadow: 0 5px 18px rgba(70, 30, 100, .08);
         }
-.foto-trabalho {
-    display: block;
-    width: 100%;
-    height: 230px;
-    object-fit: contain;
-    object-position: center;
-    background: #f3eafa;
-}
+
+        .foto-trabalho {
+            display: block;
+            width: 100%;
+            height: 230px;
+            object-fit: contain;
+            object-position: center;
+            background: #f3eafa;
+        }
 
         .informacoes-trabalho {
             padding: 18px;
@@ -256,11 +247,11 @@ function caminhoFotoTrabalho($foto) {
         <p>Arte feita à mão, histórias compartilhadas.</p>
     </header>
 
-<nav class="menu">
-    <a href="index.php">Início</a>
-    <a href="index.php#explorar">Explorar</a>
-    <a href="perfil.php">Meu perfil</a>
-</nav>
+    <nav class="menu">
+        <a href="index.php">Início</a>
+        <a href="index.php#explorar">Explorar</a>
+        <a href="perfil.php">Meu perfil</a>
+    </nav>
 
     <main class="pagina-perfil">
 
@@ -291,27 +282,7 @@ function caminhoFotoTrabalho($foto) {
 
                 <?php endif; ?>
 
-                <form
-                    action="salvar-foto.php"
-                    method="POST"
-                    enctype="multipart/form-data"
-                    id="formulario-foto"
-                >
-                    <label for="escolher-foto" class="botao-foto">
-                        Escolher foto
-                    </label>
 
-                    <input
-                        type="file"
-                        name="foto"
-                        i
-                        accept=".jpg,.jpeg,.png,.webp"
-                        hidden
-                        required
-                    >
-                </form>
-
-                <p id="mensagem-foto" aria-live="polite"></p>
 
             </div>
 
@@ -321,20 +292,33 @@ function caminhoFotoTrabalho($foto) {
                 <?= $email ?>
             </p>
 
-         <p class="bio-perfil">
-    <?= escapar($biografia ?: "Conte um pouquinho sobre você e suas criações!") ?>
-</p>
-        <div class="especialidades">
-    <?php if (!empty($especialidadesPerfil)): ?>
-        <?php foreach ($especialidadesPerfil as $especialidade): ?>
-            <span><?= escapar($especialidade) ?></span>
-        <?php endforeach; ?>
-    <?php else: ?>
-        <span>Nenhuma especialidade selecionada</span>
-    <?php endif; ?>
-</div>
+            <p class="bio-perfil">
+                <?= escapar(
+                    $biografia ?: "Conte um pouquinho sobre você e suas criações!"
+                ) ?>
+            </p>
+
+            <div class="especialidades">
+
+                <?php if (!empty($especialidadesPerfil)): ?>
+
+                    <?php foreach ($especialidadesPerfil as $especialidade): ?>
+
+                        <span><?= escapar($especialidade) ?></span>
+
+                    <?php endforeach; ?>
+
+                <?php else: ?>
+
+                    <span>Nenhuma especialidade selecionada</span>
+
+                <?php endif; ?>
+
             </div>
-<a href="editar-perfil.php" id="editar-perfil">Editar perfil</a>
+
+            <a href="editar-perfil.php" id="editar-perfil">
+                Editar perfil
+            </a>
 
         </section>
 
@@ -348,10 +332,15 @@ function caminhoFotoTrabalho($foto) {
                 a beleza da sua arte feita à mão!
             </p>
 
-            <?php if (isset($_GET["trabalho"]) && $_GET["trabalho"] === "salvo"): ?>
+            <?php if (
+                isset($_GET["trabalho"]) &&
+                $_GET["trabalho"] === "salvo"
+            ): ?>
+
                 <p class="mensagem-status" role="status">
                     Seu trabalho foi publicado com sucesso! 💜
                 </p>
+
             <?php endif; ?>
 
             <!-- CATEGORIAS E BOTÕES -->
@@ -388,7 +377,7 @@ function caminhoFotoTrabalho($foto) {
                     <a
                         href="adicionar-trabalho.php?categoria=Outros%20trabalhos"
                         class="botao-adicionar-trabalho"
-                        data-categoria="Outros trabalhos"
+
                     >
                         + Adicionar trabalho
                     </a>
@@ -402,11 +391,14 @@ function caminhoFotoTrabalho($foto) {
                 <?php if (empty($trabalhos)): ?>
 
                     <div class="mensagem-sem-trabalhos">
-                        <h3>Seus trabalhos aparecerão aqui! </h3>
+
+                        <h3>Seus trabalhos aparecerão aqui!</h3>
+
                         <p>
                             Você ainda não publicou nenhum trabalho.
                             Clique em “Adicionar trabalho” para começar.
                         </p>
+
                     </div>
 
                 <?php else: ?>
@@ -422,12 +414,14 @@ function caminhoFotoTrabalho($foto) {
                             ?>
 
                             <?php if ($fotoTrabalho !== ""): ?>
+
                                 <img
                                     class="foto-trabalho"
                                     src="<?= escapar($fotoTrabalho) ?>"
                                     alt="<?= escapar($trabalho["titulo"]) ?>"
                                     loading="lazy"
                                 >
+
                             <?php endif; ?>
 
                             <div class="informacoes-trabalho">
@@ -441,9 +435,11 @@ function caminhoFotoTrabalho($foto) {
                                 </h3>
 
                                 <?php if (!empty($trabalho["descricao"])): ?>
+
                                     <p class="descricao-trabalho">
                                         <?= escapar($trabalho["descricao"]) ?>
                                     </p>
+
                                 <?php endif; ?>
 
                             </div>
@@ -460,47 +456,7 @@ function caminhoFotoTrabalho($foto) {
 
     </main>
 
-    <script>
-  
-        // ESCOLHA E ENVIO DA FOTO DE PERFIL
-        const escolherFoto = document.getElementById("escolher-foto");
-        const imagemPerfil = document.getElementById("imagem-perfil");
-        const formularioFoto = document.getElementById("formulario-foto");
-        const mensagemFoto = document.getElementById("mensagem-foto");
 
-        escolherFoto.addEventListener("change", function () {
-            const arquivo = escolherFoto.files[0];
-
-            if (!arquivo) {
-                return;
-            }
-
-            const tiposPermitidos = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
-            if (!tiposPermitidos.includes(arquivo.type)) {
-                mensagemFoto.textContent =
-                    "Escolha uma imagem JPG, PNG ou WEBP.";
-
-                escolherFoto.value = "";
-                return;
-            }
-
-            if (arquivo.size > 5 * 1024 * 1024) {
-                mensagemFoto.textContent =
-                    "A foto deve ter no máximo 5 MB.";
-
-                escolherFoto.value = "";
-                return;
-            }
-
-            mensagemFoto.textContent = "Enviando sua foto...";
-            formularioFoto.submit();
-        });
-    </script>
 
 </body>
 </html>
