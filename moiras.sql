@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: db:3306
--- Tempo de geração: 20/11/2026 às 17:21
+-- Tempo de geração: 21/11/2026 às 19:26
 -- Versão do servidor: 8.0.46
 -- Versão do PHP: 8.3.32
 
@@ -70,6 +70,16 @@ CREATE TABLE `curtidas` (
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Despejando dados para a tabela `curtidas`
+--
+
+INSERT INTO `curtidas` (`id`, `usuario_id`, `publicacao_id`, `criado_em`) VALUES
+(32, 2, 5, '2026-11-21 16:19:35'),
+(43, 3, 8, '2026-11-21 18:11:15'),
+(44, 7, 5, '2026-11-21 18:13:55'),
+(46, 7, 8, '2026-11-21 18:14:00');
+
 -- --------------------------------------------------------
 
 --
@@ -91,8 +101,12 @@ CREATE TABLE `perfis` (
 
 INSERT INTO `perfis` (`id`, `usuario_id`, `foto`, `biografia`, `especialidades`, `atualizado_em`) VALUES
 (1, 1, NULL, NULL, NULL, '2026-10-23 11:31:45'),
-(2, 2, 'uploads/perfis/usuario_2_2ddc775ebc8932de.jpg', NULL, NULL, '2026-10-23 11:31:52'),
-(4, 3, 'uploads/perfis/usuario_3_b17b58476e39e357.jpg', NULL, NULL, '2026-11-20 17:19:51');
+(2, 2, 'uploads/perfis/105d5d3caf885fba88ee32dad0d32431.png', 'Ahhh...\r\nComo amo o Crochê!', 'Crochê, Tricô, Bordado, Costura, Macramê, Cerâmica, Pintura, Amigurumi, Artesanato em tecido', '2026-11-20 19:42:09'),
+(4, 3, 'uploads/perfis/usuario_3_b17b58476e39e357.jpg', '', 'Pintura, Reciclagem criativa', '2026-11-20 20:04:29'),
+(5, 4, 'uploads/perfis/usuario_4_f4714b0527c0959c.png', '', 'Cerâmica, Pintura, Sabonetes artesanais, Velas artesanais, Artesanato em tecido', '2026-11-20 20:06:42'),
+(6, 5, 'uploads/perfis/bccb178a19c15114a59fdb972ac4a4d6.png', '', 'Crochê, Tricô, Bordado, Costura, Bijuterias e acessórios, Reciclagem criativa', '2026-11-20 20:35:16'),
+(7, 6, 'uploads/perfis/2f5e0e4743d2507280fddf423560f936.png', 'Venha ver os meus trabalhos!!', 'Crochê, Bordado, Macramê, Cerâmica, Sabonetes artesanais, Reciclagem criativa, Marcenaria artesanal', '2026-11-20 21:10:31'),
+(8, 7, NULL, 'desenha amo.', 'Cerâmica, Pintura, Papelaria artesanal, Velas artesanais, Reciclagem criativa', '2026-11-21 18:12:48');
 
 -- --------------------------------------------------------
 
@@ -139,6 +153,17 @@ CREATE TABLE `trabalhos` (
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Despejando dados para a tabela `trabalhos`
+--
+
+INSERT INTO `trabalhos` (`id`, `usuario_id`, `titulo`, `descricao`, `categoria`, `foto`, `criado_em`) VALUES
+(5, 6, 'Bolsa', 'Bolsa azul, com um flor', 'Crochê', 'uploads/trabalhos/961f4386fe5f114ba7268efbffdc594f.jpg', '2026-11-20 21:11:21'),
+(6, 6, 'SNOOPY', '#snoopy #coquette', 'Amigurumi', 'uploads/trabalhos/96db5f0106ccfeab98f1d9a2b7d94405.png', '2026-11-21 17:04:23'),
+(7, 6, 'Caderninhos', 'Caderninhos coloridos;.', 'Papelaria artesanal', 'uploads/trabalhos/d5b72ef3dcffc8a11d9a69c2d65ff552.png', '2026-11-21 18:02:44'),
+(8, 3, 'Gato preto', 'Gato preto com pintura do fundo em laranja com estrlas.', 'Pintura', 'uploads/trabalhos/a001a05d438362c67c8ba4a8d9ce4831.png', '2026-11-21 18:06:19'),
+(9, 7, 'Xicara', 'Xicara de pato, amaroto.', 'Cerâmica', 'uploads/trabalhos/a317910c03ec6328543be41d0a6c5183.png', '2026-11-21 18:13:44');
+
 -- --------------------------------------------------------
 
 --
@@ -159,8 +184,12 @@ CREATE TABLE `usuarios` (
 
 INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `criado_em`) VALUES
 (1, 'jasss', 'jasss2007@gmail.com', '$2y$10$My4wIcI2G0lMU6Jc0n6vMuVlJeOmMPVt31Cfo2qF17YAUYi6Ti23u', '2026-10-23 10:57:24'),
-(2, 'larissa', 'larissamanuelly496@gmail.com', '$2y$10$7LCpQ/X3dTMoYMsdRKFooOboyJIEQWJNM.xJmG32PXBg2uPnJInEi', '2026-10-23 11:14:49'),
-(3, 'jasmini', 'jasminibecker2@gmail.com', '$2y$10$qH5YmQMvd349q4hac36FjuSuVVvknwgqdBBOUeDqXQ9UG.eotxZqm', '2026-11-20 17:19:14');
+(2, 'Larissa', 'larissamanuelly496@gmail.com', '$2y$10$7LCpQ/X3dTMoYMsdRKFooOboyJIEQWJNM.xJmG32PXBg2uPnJInEi', '2026-10-23 11:14:49'),
+(3, 'jasmini', 'jasminibecker2@gmail.com', '$2y$10$qH5YmQMvd349q4hac36FjuSuVVvknwgqdBBOUeDqXQ9UG.eotxZqm', '2026-11-20 17:19:14'),
+(4, 'Munique', 'munique01@gmail.com', '$2y$10$wkrmQGIT6kLS1qTj.vUIOeoThl3yYMdl00Mcs5x72Z9hqVi8ECR0y', '2026-11-20 18:12:51'),
+(5, 'Ana gaby', 'anagaby21@gmail.com', '$2y$10$GSOp6O.5HmBYw88C564R/uoxYtV3A0JSPjLQsejsu0hFIAth.qOQa', '2026-11-20 20:34:13'),
+(6, 'Nicoli', 'nick@gmail.com', '$2y$10$OCm8141ff4lJeiXFMgn86eJ6efBv0HHr/LOO7RSV9rpbTRe76Wsi6', '2026-11-20 21:09:12'),
+(7, 'isaaa', 'isa03@gmail.com', '$2y$10$PjJPfejYneJtsYfKUPOozuMRsMc1gR917Dk02JJiEDVyUjvSyqwum', '2026-11-21 18:12:00');
 
 --
 -- Índices para tabelas despejadas
@@ -247,13 +276,13 @@ ALTER TABLE `comentarios`
 -- AUTO_INCREMENT de tabela `curtidas`
 --
 ALTER TABLE `curtidas`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
 -- AUTO_INCREMENT de tabela `perfis`
 --
 ALTER TABLE `perfis`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT de tabela `publicacoes`
@@ -271,13 +300,13 @@ ALTER TABLE `seguidores`
 -- AUTO_INCREMENT de tabela `trabalhos`
 --
 ALTER TABLE `trabalhos`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- Restrições para tabelas despejadas
@@ -294,7 +323,7 @@ ALTER TABLE `comentarios`
 -- Restrições para tabelas `curtidas`
 --
 ALTER TABLE `curtidas`
-  ADD CONSTRAINT `fk_curtidas_publicacao` FOREIGN KEY (`publicacao_id`) REFERENCES `publicacoes` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_curtidas_trabalho` FOREIGN KEY (`publicacao_id`) REFERENCES `trabalhos` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_curtidas_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
 
 --
