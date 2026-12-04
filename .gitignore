@@ -5,3 +5,9 @@ perfil-backup.php
 style-backup.css
 .env
 conexao-backup.php
+# Backups completos do banco de dados
+moiras.sql
+moiras-mysql.sql
+
+# Arquivos de backup
+*backup*.sql
