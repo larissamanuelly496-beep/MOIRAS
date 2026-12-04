@@ -1,4 +1,3 @@
-
 <?php
 // IMPORTANTE: não coloque espaços ou linhas antes desta abertura PHP.
 
