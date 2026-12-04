@@ -1,83 +1,144 @@
 <?php
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-require_once "conexao.php";
+require_once __DIR__ . "/conexao.php";
 
-// Verifica se o usuário está conectado
+header("Content-Type: application/json; charset=UTF-8");
+
+function responder($dados, $status = 200) {
+    http_response_code($status);
+    echo json_encode($dados);
+    exit;
+}
+
+// VERIFICAR LOGIN
 if (!isset($_SESSION["usuario_id"])) {
-    header("Location: login.html");
-    exit;
+    responder([
+        "erro" => "Faça login para curtir."
+    ], 401);
 }
 
-// Aceita somente requisições POST
+// ACEITAR SOMENTE POST
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: index.php#publicacoes");
-    exit;
+    responder([
+        "erro" => "Requisição inválida."
+    ], 405);
 }
 
-$usuario_id = (int) $_SESSION["usuario_id"];
-$trabalho_id = filter_input(INPUT_POST, "trabalho_id", FILTER_VALIDATE_INT);
+$usuarioId = (int) $_SESSION["usuario_id"];
 
-// Verifica se o ID do trabalho é válido
-if (!$trabalho_id || $trabalho_id <= 0) {
-    header("Location: index.php#publicacoes");
-    exit;
+$trabalhoId = filter_input(
+    INPUT_POST,
+    "trabalho_id",
+    FILTER_VALIDATE_INT
+);
+
+if (!$trabalhoId || $trabalhoId <= 0) {
+    responder([
+        "erro" => "Trabalho inválido."
+    ], 400);
 }
 
 try {
-    // Confere se o trabalho existe
-    $sql = "SELECT id FROM trabalhos WHERE id = :id";
-    $stmt = $conexao->prepare($sql);
-    $stmt->execute([":id" => $trabalho_id]);
+
+    // VERIFICAR SE O TRABALHO EXISTE
+    $stmt = $conexao->prepare(
+        "SELECT id FROM trabalhos WHERE id = :id"
+    );
+
+    $stmt->execute([
+        ":id" => $trabalhoId
+    ]);
 
     if (!$stmt->fetch()) {
-        exit("Trabalho não encontrado.");
+        responder([
+            "erro" => "Trabalho não encontrado."
+        ], 404);
     }
 
-    // Verifica se o usuário já curtiu
-    $sql = "SELECT id FROM curtidas
-            WHERE usuario_id = :usuario_id
-            AND publicacao_id = :publicacao_id";
+    // VERIFICAR SE JÁ EXISTE CURTIDA
+    $stmt = $conexao->prepare(
+        "SELECT id FROM curtidas
+         WHERE usuario_id = :usuario_id
+         AND publicacao_id = :publicacao_id"
+    );
 
-    $stmt = $conexao->prepare($sql);
+
+
+
     $stmt->execute([
-        ":usuario_id" => $usuario_id,
-        ":publicacao_id" => $trabalho_id
+        ":usuario_id" => $usuarioId,
+        ":publicacao_id" => $trabalhoId
     ]);
 
     $curtida = $stmt->fetch();
 
     if ($curtida) {
-        // Remove a curtida se ela já existir
-        $sql = "DELETE FROM curtidas
-                WHERE usuario_id = :usuario_id
-                AND publicacao_id = :publicacao_id";
 
-        $stmt = $conexao->prepare($sql);
+        // REMOVER CURTIDA
+        $stmt = $conexao->prepare(
+            "DELETE FROM curtidas
+             WHERE usuario_id = :usuario_id
+             AND publicacao_id = :publicacao_id"
+        );
+
+
+
+        
         $stmt->execute([
-            ":usuario_id" => $usuario_id,
-            ":publicacao_id" => $trabalho_id
+            ":usuario_id" => $usuarioId,
+            ":publicacao_id" => $trabalhoId
         ]);
+
+        $curtido = false;
 
     } else {
-        // Registra uma nova curtida
-        $sql = "INSERT INTO curtidas (usuario_id, publicacao_id)
-                VALUES (:usuario_id, :publicacao_id)";
 
-        $stmt = $conexao->prepare($sql);
+        // REGISTRAR CURTIDA
+        $stmt = $conexao->prepare(
+            "INSERT INTO curtidas
+             (usuario_id, publicacao_id)
+             VALUES (:usuario_id, :publicacao_id)"
+        );
+
         $stmt->execute([
-            ":usuario_id" => $usuario_id,
-            ":publicacao_id" => $trabalho_id
+            ":usuario_id" => $usuarioId,
+            ":publicacao_id" => $trabalhoId
         ]);
+
+        $curtido = true;
     }
 
-    // Volta diretamente para o trabalho curtido
-   header("Location: index.php#trabalho-" . $trabalho_id);
-exit;
+    // CONTAR CURTIDAS ATUALIZADAS
+    $stmt = $conexao->prepare(
+        "SELECT COUNT(*)
+         FROM curtidas
+         WHERE publicacao_id = :publicacao_id"
+    );
 
-} catch (PDOException $e) {
-    error_log("Erro ao curtir trabalho: " . $e->getMessage());
-    exit("Não foi possível registrar sua curtida. Tente novamente.");
+    $stmt->execute([
+        ":publicacao_id" => $trabalhoId
+    ]);
+
+    $total = (int) $stmt->fetchColumn();
+
+    // RETORNAR RESULTADO PARA O JAVASCRIPT
+    responder([
+        "sucesso" => true,
+        "curtido" => $curtido,
+        "total" => $total
+    ]);
+
+} catch (PDOException $erro) {
+
+    error_log(
+        "Erro ao curtir trabalho: " . $erro->getMessage()
+    );
+
+    responder([
+        "erro" => "Não foi possível registrar sua curtida."
+    ], 500);
 }

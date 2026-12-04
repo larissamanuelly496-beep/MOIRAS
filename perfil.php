@@ -351,8 +351,25 @@ function caminhoFotoTrabalho($foto) {
             </div>
 
             <a href="editar-perfil.php" id="editar-perfil">
-                Editar perfil
-            </a>
+    Editar perfil
+</a>
+
+<form
+    action="excluir-conta.php"
+    method="POST"
+    class="formulario-excluir-conta"
+    onsubmit="return confirm('ATENÇÃO! Tem certeza que deseja excluir sua conta? Essa ação não poderá ser desfeita.');"
+>
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= escapar($csrfToken) ?>"
+    >
+
+    <button type="submit" class="botao-excluir-conta">
+        Excluir minha conta
+    </button>
+</form>
 
         </section>
 

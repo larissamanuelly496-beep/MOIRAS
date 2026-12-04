@@ -13,14 +13,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ".publicacao"
     );
 
-    const botoesCurtir = document.querySelectorAll(
-        ".botao-curtir"
-    );
-
+    
     let categoriaSelecionada = "";
     let termoPesquisa = "";
 
-    // NORMALIZAR TEXTO: IGNORAR DIFERENÇAS DE ACENTUAÇÃO
+    // NORMALIZAR TEXTO
     function normalizar(texto) {
         return texto
             .toLowerCase()
@@ -29,24 +26,28 @@ document.addEventListener("DOMContentLoaded", () => {
             .trim();
     }
 
-    // PREPARAR AS INFORMAÇÕES DE CADA PUBLICAÇÃO
+    // INFORMAÇÕES DAS PUBLICAÇÕES
     const dadosPublicacoes = Array.from(publicacoes).map(
         (publicacao) => {
+
             const titulo =
                 publicacao.querySelector("h3")?.textContent || "";
 
             const descricao =
-                publicacao.querySelector("p")?.textContent || "";
+                publicacao.querySelector(".conteudo-publicacao > p")
+                    ?.textContent || "";
 
             const autor =
-                publicacao.querySelector(".conteudo-publicacao span")
+                publicacao.querySelector(".nome-artista")
                     ?.textContent || "";
 
             return {
                 elemento: publicacao,
+
                 categoria: normalizar(
                     publicacao.dataset.categoria || ""
                 ),
+
                 texto: normalizar(
                     `${titulo} ${descricao} ${autor} ${publicacao.dataset.categoria || ""}`
                 )
@@ -54,13 +55,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     );
 
-    // CRIAR MENSAGEM DE RESULTADO
+    // MENSAGEM DE RESULTADO DA PESQUISA
     let mensagemResultado = document.getElementById(
         "mensagem-resultado"
     );
 
     if (!mensagemResultado) {
+
         mensagemResultado = document.createElement("p");
+
         mensagemResultado.id = "mensagem-resultado";
         mensagemResultado.setAttribute("aria-live", "polite");
 
@@ -74,11 +77,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // PESQUISAR E FILTRAR PUBLICAÇÕES
+    // FILTRAR PUBLICAÇÕES
     function filtrarPublicacoes() {
+
         let quantidadeVisivel = 0;
 
         dadosPublicacoes.forEach((dados) => {
+
             const correspondeCategoria =
                 categoriaSelecionada === "" ||
                 dados.categoria === categoriaSelecionada;
@@ -98,10 +103,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (mensagemResultado) {
+
             if (quantidadeVisivel === 0) {
+
                 mensagemResultado.textContent =
                     "Nenhum trabalho encontrado. Tente outra pesquisa ou categoria.";
+
             } else {
+
                 mensagemResultado.textContent =
                     `${quantidadeVisivel} ${
                         quantidadeVisivel === 1
@@ -112,9 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // ATUALIZAR O ESTADO VISUAL DAS CATEGORIAS
+    // ATUALIZAR CATEGORIAS
     function atualizarCategorias() {
+
         categorias.forEach((categoria) => {
+
             const selecionada =
                 normalizar(categoria.dataset.categoria || "") ===
                 categoriaSelecionada &&
@@ -132,9 +143,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // EXECUTAR A PESQUISA
+    // PESQUISAR
     function pesquisar() {
-        termoPesquisa = normalizar(campoPesquisa?.value || "");
+
+        termoPesquisa = normalizar(
+            campoPesquisa?.value || ""
+        );
 
         filtrarPublicacoes();
 
@@ -145,18 +159,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (botaoPesquisa && campoPesquisa) {
+
         botaoPesquisa.addEventListener("click", pesquisar);
 
         campoPesquisa.addEventListener("keydown", (evento) => {
+
             if (evento.key === "Enter") {
                 evento.preventDefault();
                 pesquisar();
             }
         });
 
-        // ATUALIZAR OS RESULTADOS ENQUANTO A PESSOA DIGITA
         campoPesquisa.addEventListener("input", () => {
+
             termoPesquisa = normalizar(campoPesquisa.value);
+
             filtrarPublicacoes();
         });
     }
@@ -168,11 +185,11 @@ document.addEventListener("DOMContentLoaded", () => {
         categoria.setAttribute("tabindex", "0");
 
         function selecionarCategoria() {
+
             const categoriaClicada = normalizar(
                 categoria.dataset.categoria || ""
             );
 
-            // CLICAR NOVAMENTE REMOVE O FILTRO
             categoriaSelecionada =
                 categoriaSelecionada === categoriaClicada
                     ? ""
@@ -192,8 +209,8 @@ document.addEventListener("DOMContentLoaded", () => {
             selecionarCategoria
         );
 
-        // PERMITIR USAR A CATEGORIA PELO TECLADO
         categoria.addEventListener("keydown", (evento) => {
+
             if (
                 evento.key === "Enter" ||
                 evento.key === " "
@@ -204,64 +221,86 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // CARREGAR CURTIDAS SALVAS NO NAVEGADOR
-    botoesCurtir.forEach((botao, indice) => {
-        const chaveCurtida = `moiras-curtida-${indice}`;
+    // CURTIDAS SEM RECARREGAR A PÁGINA
+    document.querySelectorAll(
+        ".acoes-publicacao form"
+    ).forEach((form) => {
 
-        function atualizarBotao(curtido) {
-            botao.dataset.curtido = String(curtido);
-            botao.setAttribute(
-                "aria-pressed",
-                String(curtido)
-            );
+        form.addEventListener("submit", async (evento) => {
 
-            botao.textContent = curtido
-                ? "♥ Curtido"
-                : "♡ Curtir";
+            evento.preventDefault();
 
-            botao.classList.toggle(
-                "curtido",
-                curtido
-            );
-        }
+            const botao = form.querySelector(".botao-curtir");
 
-        let curtido = false;
+            if (!botao || botao.disabled) {
+                return;
+            }
 
-        try {
-            curtido =
-                localStorage.getItem(chaveCurtida) === "true";
-        } catch (erro) {
-            console.warn(
-                "Não foi possível carregar a curtida salva.",
-                erro
-            );
-        }
+            const texto = botao.querySelector(".texto-curtida");
+            const total = botao.querySelector(".total-curtidas");
 
-        atualizarBotao(curtido);
+            if (!texto || !total) {
+                console.error("Elementos da curtida não encontrados.");
+                return;
+            }
 
-        botao.addEventListener("click", () => {
-            curtido = botao.dataset.curtido !== "true";
-
-            atualizarBotao(curtido);
+            botao.disabled = true;
 
             try {
-                localStorage.setItem(
-                    chaveCurtida,
-                    String(curtido)
+
+                const resposta = await fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok || !dados.sucesso) {
+                    throw new Error(
+                        dados.erro || "Não foi possível registrar a curtida."
+                    );
+                }
+
+                // ATUALIZAR TEXTO
+                texto.textContent = dados.curtido
+                    ? "♥ Curtido"
+                    : "♡ Curtir";
+
+                // ATUALIZAR QUANTIDADE
+                total.textContent = dados.total;
+
+                // ATUALIZAR ESTADO DO BOTÃO
+                botao.setAttribute(
+                    "aria-pressed",
+                    String(dados.curtido)
                 );
+
+                botao.classList.toggle(
+                    "curtido",
+                    dados.curtido
+                );
+
             } catch (erro) {
-                console.warn(
-                    "Não foi possível salvar a curtida.",
-                    erro
-                );
+
+                console.error("Erro na curtida:", erro);
+
+                alert(erro.message);
+
+            } finally {
+
+                botao.disabled = false;
             }
         });
     });
 
-    // INFORMAR QUE O JAVASCRIPT FOI CARREGADO
+    // INICIALIZAR FILTROS
     filtrarPublicacoes();
 
     console.log(
         "MOIRAS: pesquisa, filtros e curtidas inicializados!"
     );
+
 });

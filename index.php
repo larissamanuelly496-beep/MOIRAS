@@ -19,30 +19,20 @@ function limpar($texto) {
     );
 }
 
-// NORMALIZAR CATEGORIAS PARA OS FILTROS
+// NORMALIZAR CATEGORIAS
 function categoriaFiltro($categoria) {
     $categoria = mb_strtolower(trim($categoria), "UTF-8");
 
     return strtr($categoria, [
-
-        "á" => "a",
-        "à" => "a",
-        "â" => "a",
-        "ã" => "a",
-        "é" => "e",
-        "ê" => "e",
-        "í" => "i",
-        "ó" => "o",
-        "ô" => "o",
-        "õ" => "o",
-        "ú" => "u",
-        "ü" => "u",
-        "ç" => "c",
+        "á" => "a", "à" => "a", "â" => "a", "ã" => "a",
+        "é" => "e", "ê" => "e", "í" => "i",
+        "ó" => "o", "ô" => "o", "õ" => "o",
+        "ú" => "u", "ü" => "u", "ç" => "c",
         " " => "-"
     ]);
 }
 
-// BUSCA DOS TRABALHOS E DAS CURTIDAS
+// BUSCAR TRABALHOS E CURTIDAS
 $sql = "SELECT
             trabalhos.id,
             trabalhos.titulo,
@@ -100,8 +90,8 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- CABEÇALHO -->
     <header id="topo">
 
-        <h1>MOIRAS</h1>
-
+        <h1>MOIRAS</h1
+        >
         <p>Arte feita à mão, histórias compartilhadas.</p>
 
     </header>
@@ -134,6 +124,11 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </section>
 
     <main>
+        <?php if (isset($_GET["conta"]) && $_GET["conta"] === "excluida"): ?>
+    <p class="mensagem-status">
+        Sua conta foi excluída com sucesso. Sentiremos sua falta! 💜
+    </p>
+<?php endif; ?>
 
         <!-- INÍCIO -->
         <section id="inicio">
@@ -184,85 +179,36 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <div class="lista-categorias">
 
-                <article class="categoria" data-categoria="croche">
-                    <span></span>
-                    <h3>Crochê</h3>
-                </article>
+                <?php
+                $listaCategorias = [
+                    "croche" => "Crochê",
+                    "trico" => "Tricô",
+                    "bordado" => "Bordado",
+                    "costura" => "Costura",
+                    "macrame" => "Macramê",
+                    "ceramica" => "Cerâmica",
+                    "pintura" => "Pintura",
+                    "amigurumi" => "Amigurumi",
+                    "papelaria-artesanal" => "Papelaria artesanal",
+                    "sabonetes-artesanais" => "Sabonetes artesanais",
+                    "velas-artesanais" => "Velas artesanais",
+                    "bijuterias-e-acessorios" => "Bijuterias e acessórios",
+                    "reciclagem-criativa" => "Reciclagem criativa",
+                    "marcenaria-artesanal" => "Marcenaria artesanal",
+                    "artesanato-em-madeira" => "Artesanato em madeira",
+                    "artesanato-em-tecido" => "Artesanato em tecido"
+                ];
 
-                <article class="categoria" data-categoria="trico">
-                    <span></span>
-                    <h3>Tricô</h3>
-                </article>
-
-                <article class="categoria" data-categoria="bordado">
-                    <span></span>
-                    <h3>Bordado</h3>
-                </article>
-
-                <article class="categoria" data-categoria="costura">
-                    <span></span>
-                    <h3>Costura</h3>
-                </article>
-
-                <article class="categoria" data-categoria="macrame">
-                    <span></span>
-                    <h3>Macramê</h3>
-                </article>
-
-                <article class="categoria" data-categoria="ceramica">
-                    <span></span>
-                    <h3>Cerâmica</h3>
-                </article>
-
-                <article class="categoria" data-categoria="pintura">
-                    <span></span>
-                    <h3>Pintura</h3>
-                </article>
-
-                <article class="categoria" data-categoria="amigurumi">
-                    <span></span>
-                    <h3>Amigurumi</h3>
-                </article>
-
-                <article class="categoria" data-categoria="papelaria-artesanal">
-                    <span></span>
-                    <h3>Papelaria artesanal</h3>
-                </article>
-
-                <article class="categoria" data-categoria="sabonetes-artesanais">
-                    <span></span>
-                    <h3>Sabonetes artesanais</h3>
-                </article>
-
-                <article class="categoria" data-categoria="velas-artesanais">
-                    <span></span>
-                    <h3>Velas artesanais</h3>
-                </article>
-
-                <article class="categoria" data-categoria="bijuterias-e-acessorios">
-                    <span></span>
-                    <h3>Bijuterias e acessórios</h3>
-                </article>
-
-                <article class="categoria" data-categoria="reciclagem-criativa">
-                    <span></span>
-                    <h3>Reciclagem criativa</h3>
-                </article>
-
-                <article class="categoria" data-categoria="marcenaria-artesanal">
-                    <span></span>
-                    <h3>Marcenaria artesanal</h3>
-                </article>
-
-                <article class="categoria" data-categoria="artesanato-em-madeira">
-                    <span></span>
-                    <h3>Artesanato em madeira</h3>
-                </article>
-
-                <article class="categoria" data-categoria="artesanato-em-tecido">
-                    <span></span>
-                    <h3>Artesanato em tecido</h3>
-                </article>
+                foreach ($listaCategorias as $valor => $nome):
+                ?>
+                    <article
+                        class="categoria"
+                        data-categoria="<?= limpar($valor) ?>"
+                    >
+                        <span></span>
+                        <h3><?= limpar($nome) ?></h3>
+                    </article>
+                <?php endforeach; ?>
 
             </div>
 
@@ -285,17 +231,17 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <?php foreach ($trabalhos as $trabalho): ?>
 
                         <article
-                            id="trabalho-<?php echo (int) $trabalho['id']; ?>"
+                            id="trabalho-<?= (int) $trabalho['id'] ?>"
                             class="publicacao"
-                            data-categoria="<?php echo limpar(categoriaFiltro($trabalho['categoria'])); ?>"
+                            data-categoria="<?= limpar(categoriaFiltro($trabalho['categoria'])) ?>"
                         >
 
                             <!-- FOTO -->
                             <div class="imagem-publicacao">
 
                                 <img
-                                    src="<?php echo limpar($trabalho['foto']); ?>"
-                                    alt="<?php echo limpar($trabalho['titulo']); ?>"
+                                    src="<?= limpar($trabalho['foto']) ?>"
+                                    alt="<?= limpar($trabalho['titulo']) ?>"
                                     loading="lazy"
                                 >
 
@@ -305,19 +251,19 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="conteudo-publicacao">
 
                                 <span class="categoria-publicacao">
-                                    <?php echo limpar($trabalho['categoria']); ?>
+                                    <?= limpar($trabalho['categoria']) ?>
                                 </span>
 
                                 <h3>
-                                    <?php echo limpar($trabalho['titulo']); ?>
+                                    <?= limpar($trabalho['titulo']) ?>
                                 </h3>
 
                                 <p>
-                                    <?php echo limpar($trabalho['descricao']); ?>
+                                    <?= limpar($trabalho['descricao']) ?>
                                 </p>
 
                                 <span class="nome-artista">
-                                    Por <?php echo limpar($trabalho['artista']); ?>
+                                    Por <?= limpar($trabalho['artista']) ?>
                                 </span>
 
                                 <!-- CURTIDAS -->
@@ -330,26 +276,20 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <input
                                                 type="hidden"
                                                 name="trabalho_id"
-                                                value="<?php echo (int) $trabalho['id']; ?>"
+                                                value="<?= (int) $trabalho['id'] ?>"
                                             >
 
                                             <button
                                                 type="submit"
                                                 class="botao-curtir"
-                                                aria-pressed="<?php echo $trabalho['usuario_curtiu'] ? 'true' : 'false'; ?>"
+                                                aria-pressed="<?= $trabalho['usuario_curtiu'] ? 'true' : 'false' ?>"
                                             >
 
-                                                <?php if ($trabalho['usuario_curtiu']): ?>
+                                                <span class="texto-curtida">
+                                                    <?= $trabalho['usuario_curtiu'] ? '♥ Curtido' : '♡ Curtir' ?>
+                                                </span>
 
-                                                    ♥ Curtido
-
-                                                <?php else: ?>
-
-                                                    ♡ Curtir
-
-                                                <?php endif; ?>
-
-                                                (<?php echo (int) $trabalho['total_curtidas']; ?>)
+                                                (<span class="total-curtidas"><?= (int) $trabalho['total_curtidas'] ?></span>)
 
                                             </button>
 
@@ -357,17 +297,110 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                     <?php else: ?>
 
-                                        <a
-                                            href="login.html"
-                                            class="botao-curtir"
-                                        >
+                                        <a href="login.html" class="botao-curtir">
                                             ♡ Entre para curtir
-                                            (<?php echo (int) $trabalho['total_curtidas']; ?>)
+                                            (<?= (int) $trabalho['total_curtidas'] ?>)
                                         </a>
 
                                     <?php endif; ?>
 
                                 </div>
+
+                            </div>
+
+                            <!-- COMENTÁRIOS -->
+                            <div class="area-comentarios">
+
+                                <h4>Comentários</h4>
+
+                                <?php
+
+                                $consultaComentarios = $conexao->prepare("
+                                    SELECT
+                                        comentarios.texto,
+                                        comentarios.criado_em,
+                                        usuarios.nome AS autor
+                                    FROM comentarios
+
+                                    INNER JOIN usuarios
+                                        ON comentarios.usuario_id = usuarios.id
+
+                                    WHERE comentarios.publicacao_id = :publicacao_id
+
+                                    ORDER BY comentarios.criado_em ASC
+                                ");
+
+                                $consultaComentarios->execute([
+                                    ":publicacao_id" => $trabalho["id"]
+                                ]);
+
+                                $comentarios = $consultaComentarios->fetchAll(
+                                    PDO::FETCH_ASSOC
+                                );
+
+                                ?>
+
+                                <?php if (!empty($comentarios)): ?>
+
+                                    <?php foreach ($comentarios as $comentario): ?>
+
+                                        <div class="comentario">
+
+                                            <strong>
+                                                <?= limpar($comentario["autor"]) ?>
+                                            </strong>
+
+                                            <p>
+                                                <?= nl2br(limpar($comentario["texto"])) ?>
+                                            </p>
+
+                                        </div>
+
+                                    <?php endforeach; ?>
+
+                                <?php else: ?>
+
+                                    <p class="sem-comentarios">
+                                        Ainda não há comentários.
+                                    </p>
+
+                                <?php endif; ?>
+
+                                <?php if ($usuarioLogado > 0): ?>
+
+                                    <form
+                                        action="comentar.php"
+                                        method="POST"
+                                    >
+
+                                        <input
+                                            type="hidden"
+                                            name="trabalho_id"
+                                            value="<?= (int) $trabalho["id"] ?>"
+                                        >
+
+                                        <textarea
+                                            name="texto"
+                                            placeholder="Escreva um comentário..."
+                                            maxlength="1000"
+                                            required
+                                        ></textarea>
+
+                                        <button type="submit">
+                                            Comentar
+                                        </button>
+
+                                    </form>
+
+                                <?php else: ?>
+
+                                    <p>
+                                        <a href="login.html">
+                                            Entre para comentar.
+                                        </a>
+                                    </p>
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -377,6 +410,7 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <?php else: ?>
 
+                   
                     <p class="mensagem-vazia">
 
                         Ainda não temos trabalhos publicados.
@@ -412,13 +446,18 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         usuarios.nome,
                         perfis.foto,
                         perfis.especialidades
+
                     FROM usuarios
+
                     LEFT JOIN perfis
                         ON perfis.usuario_id = usuarios.id
+
                     ORDER BY usuarios.nome ASC
                 ");
 
-                $artistas = $consultaArtistas->fetchAll(PDO::FETCH_ASSOC);
+                $artistas = $consultaArtistas->fetchAll(
+                    PDO::FETCH_ASSOC
+                );
 
             } catch (PDOException $erro) {
 
@@ -466,7 +505,12 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="avatar-artista">
 
                                     <?= limpar(mb_strtoupper(
-                                        mb_substr($artista["nome"], 0, 1, "UTF-8"),
+                                        mb_substr(
+                                            $artista["nome"],
+                                            0,
+                                            1,
+                                            "UTF-8"
+                                        ),
                                         "UTF-8"
                                     )) ?>
 
@@ -476,7 +520,9 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         </div>
 
-                        <h3><?= limpar($artista["nome"]) ?></h3>
+                        <h3>
+                            <?= limpar($artista["nome"]) ?>
+                        </h3>
 
                         <div class="etiquetas-especialidades">
 
@@ -492,7 +538,9 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                             <?php else: ?>
 
-                                <p>Especialidades ainda não informadas.</p>
+                                <p>
+                                    Especialidades ainda não informadas.
+                                </p>
 
                             <?php endif; ?>
 
@@ -553,6 +601,4 @@ $trabalhos = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <script src="script.js"></script>
 
 </body>
-
 </html>
-

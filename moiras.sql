@@ -2,10 +2,10 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: db:3306
--- Tempo de geração: 21/11/2026 às 19:26
+-- Host: moiras-mysql
+-- Tempo de geração: 04/12/2026 às 18:22
 -- Versão do servidor: 8.0.46
--- Versão do PHP: 8.3.32
+-- Versão do PHP: 8.3.37
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -57,6 +57,16 @@ CREATE TABLE `comentarios` (
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+--
+-- Despejando dados para a tabela `comentarios`
+--
+
+INSERT INTO `comentarios` (`id`, `usuario_id`, `publicacao_id`, `texto`, `criado_em`) VALUES
+(3, 2, 10, 'l8ndddo', '2026-12-04 17:38:30'),
+(4, 2, 9, 'divo', '2026-12-04 17:40:10'),
+(5, 3, 8, 'lindooo', '2026-12-04 17:42:21'),
+(6, 3, 10, 'querooo', '2026-12-04 17:42:31');
+
 -- --------------------------------------------------------
 
 --
@@ -75,10 +85,22 @@ CREATE TABLE `curtidas` (
 --
 
 INSERT INTO `curtidas` (`id`, `usuario_id`, `publicacao_id`, `criado_em`) VALUES
-(32, 2, 5, '2026-11-21 16:19:35'),
-(43, 3, 8, '2026-11-21 18:11:15'),
 (44, 7, 5, '2026-11-21 18:13:55'),
-(46, 7, 8, '2026-11-21 18:14:00');
+(46, 7, 8, '2026-11-21 18:14:00'),
+(52, 2, 7, '2026-12-04 17:40:36'),
+(53, 2, 6, '2026-12-04 17:40:38'),
+(56, 3, 8, '2026-12-04 17:55:51'),
+(57, 3, 9, '2026-12-04 17:55:54'),
+(59, 3, 5, '2026-12-04 17:55:57'),
+(60, 3, 6, '2026-12-04 17:55:58'),
+(62, 3, 7, '2026-12-04 17:58:26'),
+(63, 3, 10, '2026-12-04 18:00:59'),
+(64, 6, 10, '2026-12-04 18:03:07'),
+(65, 6, 9, '2026-12-04 18:03:08'),
+(66, 6, 8, '2026-12-04 18:03:08'),
+(67, 6, 5, '2026-12-04 18:03:11'),
+(68, 6, 6, '2026-12-04 18:03:12'),
+(69, 6, 7, '2026-12-04 18:03:13');
 
 -- --------------------------------------------------------
 
@@ -100,7 +122,6 @@ CREATE TABLE `perfis` (
 --
 
 INSERT INTO `perfis` (`id`, `usuario_id`, `foto`, `biografia`, `especialidades`, `atualizado_em`) VALUES
-(1, 1, NULL, NULL, NULL, '2026-10-23 11:31:45'),
 (2, 2, 'uploads/perfis/105d5d3caf885fba88ee32dad0d32431.png', 'Ahhh...\r\nComo amo o Crochê!', 'Crochê, Tricô, Bordado, Costura, Macramê, Cerâmica, Pintura, Amigurumi, Artesanato em tecido', '2026-11-20 19:42:09'),
 (4, 3, 'uploads/perfis/usuario_3_b17b58476e39e357.jpg', '', 'Pintura, Reciclagem criativa', '2026-11-20 20:04:29'),
 (5, 4, 'uploads/perfis/usuario_4_f4714b0527c0959c.png', '', 'Cerâmica, Pintura, Sabonetes artesanais, Velas artesanais, Artesanato em tecido', '2026-11-20 20:06:42'),
@@ -146,10 +167,10 @@ CREATE TABLE `seguidores` (
 CREATE TABLE `trabalhos` (
   `id` int UNSIGNED NOT NULL,
   `usuario_id` int UNSIGNED NOT NULL,
-  `titulo` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `descricao` text COLLATE utf8mb4_unicode_ci,
-  `categoria` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `foto` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `titulo` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `descricao` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `categoria` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `foto` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `criado_em` timestamp NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -162,7 +183,8 @@ INSERT INTO `trabalhos` (`id`, `usuario_id`, `titulo`, `descricao`, `categoria`,
 (6, 6, 'SNOOPY', '#snoopy #coquette', 'Amigurumi', 'uploads/trabalhos/96db5f0106ccfeab98f1d9a2b7d94405.png', '2026-11-21 17:04:23'),
 (7, 6, 'Caderninhos', 'Caderninhos coloridos;.', 'Papelaria artesanal', 'uploads/trabalhos/d5b72ef3dcffc8a11d9a69c2d65ff552.png', '2026-11-21 18:02:44'),
 (8, 3, 'Gato preto', 'Gato preto com pintura do fundo em laranja com estrlas.', 'Pintura', 'uploads/trabalhos/a001a05d438362c67c8ba4a8d9ce4831.png', '2026-11-21 18:06:19'),
-(9, 7, 'Xicara', 'Xicara de pato, amaroto.', 'Cerâmica', 'uploads/trabalhos/a317910c03ec6328543be41d0a6c5183.png', '2026-11-21 18:13:44');
+(9, 7, 'Xicara', 'Xicara de pato, amaroto.', 'Cerâmica', 'uploads/trabalhos/a317910c03ec6328543be41d0a6c5183.png', '2026-11-21 18:13:44'),
+(10, 2, 'Carro de corrida', 'Carro de corrida da formula 1.', 'Amigurumi', 'uploads/trabalhos/1a5abc771f60785109b878bf2c6a174e.png', '2026-12-04 17:35:44');
 
 -- --------------------------------------------------------
 
@@ -183,7 +205,6 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id`, `nome`, `email`, `senha`, `criado_em`) VALUES
-(1, 'jasss', 'jasss2007@gmail.com', '$2y$10$My4wIcI2G0lMU6Jc0n6vMuVlJeOmMPVt31Cfo2qF17YAUYi6Ti23u', '2026-10-23 10:57:24'),
 (2, 'Larissa', 'larissamanuelly496@gmail.com', '$2y$10$7LCpQ/X3dTMoYMsdRKFooOboyJIEQWJNM.xJmG32PXBg2uPnJInEi', '2026-10-23 11:14:49'),
 (3, 'jasmini', 'jasminibecker2@gmail.com', '$2y$10$qH5YmQMvd349q4hac36FjuSuVVvknwgqdBBOUeDqXQ9UG.eotxZqm', '2026-11-20 17:19:14'),
 (4, 'Munique', 'munique01@gmail.com', '$2y$10$wkrmQGIT6kLS1qTj.vUIOeoThl3yYMdl00Mcs5x72Z9hqVi8ECR0y', '2026-11-20 18:12:51'),
@@ -270,13 +291,13 @@ ALTER TABLE `categorias`
 -- AUTO_INCREMENT de tabela `comentarios`
 --
 ALTER TABLE `comentarios`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT de tabela `curtidas`
 --
 ALTER TABLE `curtidas`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
 -- AUTO_INCREMENT de tabela `perfis`
@@ -300,7 +321,7 @@ ALTER TABLE `seguidores`
 -- AUTO_INCREMENT de tabela `trabalhos`
 --
 ALTER TABLE `trabalhos`
-  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT de tabela `usuarios`
@@ -316,7 +337,7 @@ ALTER TABLE `usuarios`
 -- Restrições para tabelas `comentarios`
 --
 ALTER TABLE `comentarios`
-  ADD CONSTRAINT `fk_comentarios_publicacao` FOREIGN KEY (`publicacao_id`) REFERENCES `publicacoes` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_comentarios_trabalho` FOREIGN KEY (`publicacao_id`) REFERENCES `trabalhos` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_comentarios_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE CASCADE;
 
 --
