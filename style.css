@@ -1689,3 +1689,501 @@ img.foto-perfil {
     background: #a83250;
     color: white;
 }
+
+/* =========================================
+   MOIRAS — TEMA ROXO ESCURO UNIFICADO
+========================================= */
+
+:root {
+    color-scheme: dark;
+    --roxo-escuro: #603080;
+    --roxo: #8050a8;
+    --roxo-medio: #a879c9;
+    --lilas: #c99be8;
+    --lilas-claro: #382943;
+    --fundo: #241f25;
+    --branco: #171518;
+    --texto: #f5e8f7;
+    --texto-suave: #c5b8ca;
+    --borda: #493b50;
+    --sombra: 0 8px 25px rgba(0, 0, 0, 0.22);
+}
+
+/* Fundo geral de todas as páginas */
+html,
+body {
+    min-height: 100%;
+    background: #241f25 !important;
+    color: #f5e8f7;
+}
+
+body,
+main,
+.pagina-perfil,
+.trabalhos-perfil,
+.pagina-autenticacao,
+.secao-trabalhos {
+    background-color: #241f25 !important;
+    color: #f5e8f7;
+}
+
+/* Menu */
+.menu {
+    background: #111111 !important;
+    border-bottom: 1px solid #493b50;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+
+.menu a,
+.menu a:visited {
+    color: #e7c9ff;
+}
+
+.menu a:hover {
+    color: #c99be8;
+}
+
+/* Títulos */
+main > h2,
+.categorias h2,
+.publicacoes h2,
+.secao-artistas h2,
+.secao-sobre h2,
+.secao-trabalhos h2,
+.trabalhos-perfil h2,
+.cabecalho-perfil h2 {
+    color: #e7c9ff !important;
+}
+
+/* Textos */
+main > p,
+.categorias > p,
+.publicacoes > p,
+.secao-artistas p,
+.secao-sobre p,
+.subtitulo,
+.trabalhos-perfil > p {
+    color: #c5b8ca !important;
+}
+
+/* Cartões */
+.categoria,
+.publicacao,
+.cartao-trabalho,
+.secao-sobre,
+.cabecalho-perfil,
+.trabalhos-perfil,
+.caixa-autenticacao,
+.artista {
+    background: #171518 !important;
+    color: #f5e8f7;
+    border-color: #493b50 !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+
+/* Títulos dos cartões */
+.categoria h3,
+.conteudo-publicacao h3,
+.informacoes-trabalho h3,
+.artista h3,
+.caixa-autenticacao h1,
+.caixa-autenticacao h2,
+.cabecalho-perfil > h2 {
+    color: #e7b5f5 !important;
+}
+
+/* Textos dos cartões */
+.categoria span,
+.conteudo-publicacao p,
+.informacoes-trabalho p,
+.caixa-autenticacao > p,
+.caixa-autenticacao p,
+.bio-perfil,
+.usuario-perfil {
+    color: #ded4e1;
+}
+
+/* Formulários e campos */
+.caixa-autenticacao label,
+#form-cadastro label {
+    color: #eadcf5 !important;
+}
+
+.caixa-autenticacao input,
+#form-cadastro input,
+.barra-pesquisa input,
+.area-comentarios textarea {
+    background: #211d23 !important;
+    color: #ffffff !important;
+    border-color: #594766 !important;
+}
+
+.caixa-autenticacao input::placeholder,
+#form-cadastro input::placeholder,
+.barra-pesquisa input::placeholder,
+.area-comentarios textarea::placeholder {
+    color: #b9a8c4;
+}
+
+/* Etiquetas */
+.especialidades span,
+.etiquetas-especialidades span,
+.categoria-publicacao {
+    background: #382943 !important;
+    color: #e7c9ff !important;
+    border-color: #805c96 !important;
+}
+
+/* Comentários */
+.area-comentarios {
+    background: #211d23 !important;
+    border-color: #493b50 !important;
+}
+
+.comentario {
+    background: #2b252e !important;
+    border-color: #493b50 !important;
+}
+
+.comentario p,
+.comentario strong,
+.area-comentarios h4 {
+    color: #e7c9ff !important;
+}
+
+/* Curtidas */
+.botao-curtir,
+.acoes-publicacao .botao-curtir {
+    background: #713b89 !important;
+    color: #ffffff !important;
+    border-color: #bd83d2 !important;
+}
+
+.botao-curtir[aria-pressed="true"] {
+    background: #a052b8 !important;
+    color: #ffffff !important;
+}
+
+/* Mensagens */
+.mensagem-entrar,
+.mensagem-vazia,
+#mensagem-resultado {
+    color: #d9c2e8 !important;
+}
+
+/* Fotos */
+.foto-perfil,
+.foto-sem-imagem,
+img.foto-perfil {
+    border-color: #493b50 !important;
+}
+
+.imagem-publicacao {
+    background: #211d23 !important;
+}
+
+.imagem-publicacao img {
+    background: #211d23 !important;
+}
+
+/* Rodapé */
+footer {
+    background: linear-gradient(135deg, #4b286d, #8051ad) !important;
+    color: #ffffff !important;
+}
+
+footer p {
+    color: #f0e5fa !important;
+}
+
+/* Links */
+.caixa-autenticacao a,
+.voltar-inicio {
+    color: #d6a8f3;
+}
+
+/* Acessibilidade */
+:focus-visible {
+    outline-color: #c99be8;
+}
+
+/* LILÁS CLARINHO — MOIRAS */
+
+:root {
+    --lilas-fundo: #D8C4E8;
+    --lilas-texto: #4B2863;
+}
+
+/* Áreas claras */
+.cartao-trabalho,
+.mensagem-sem-trabalhos,
+.mensagem-status,
+.area-comentarios,
+.comentario,
+.caixa-autenticacao,
+.cabecalho-perfil {
+    background-color: var(--lilas-fundo) !important;
+    color: var(--lilas-texto) !important;
+    border-color: #B99ACF !important;
+}
+
+/* Textos dentro das áreas lilás */
+.cartao-trabalho h3,
+.cartao-trabalho p,
+.mensagem-sem-trabalhos h3,
+.mensagem-sem-trabalhos p,
+.mensagem-status,
+.area-comentarios h4,
+.comentario strong,
+.comentario p,
+.caixa-autenticacao label,
+.cabecalho-perfil h2,
+.cabecalho-perfil p {
+    color: var(--lilas-texto) !important;
+}
+
+/* Campos de texto */
+.cartao-trabalho input,
+.cartao-trabalho textarea,
+.caixa-autenticacao input {
+    background-color: #F0E6F7 !important;
+    color: #382343 !important;
+    border-color: #B99ACF !important;
+}
+
+/* CORREÇÃO DA TELA DE LOGIN — MOIRAS */
+
+html,
+body {
+    background: #241f25 !important;
+    color: #f5e8f7 !important;
+}
+
+/* Fundo da página */
+body,
+main,
+.pagina-autenticacao {
+    background-color: #241f25 !important;
+}
+
+/* Cartão de login */
+.caixa-autenticacao {
+    background: #392b42 !important;
+    border: 1px solid #795b8c !important;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+
+/* Título */
+.caixa-autenticacao h1,
+.caixa-autenticacao h2 {
+    color: #e4c8f2 !important;
+}
+
+/* Textos e legendas */
+.caixa-autenticacao p,
+.caixa-autenticacao label {
+    color: #f0e5f5 !important;
+}
+
+/* Campos de login */
+.caixa-autenticacao input {
+    background: #51445c !important;
+    color: #ffffff !important;
+    border: 1px solid #9475a6 !important;
+    border-radius: 12px;
+}
+
+/* Botão entrar */
+.caixa-autenticacao button {
+    background: #a879c9 !important;
+    color: #241f25 !important;
+    border: none;
+    border-radius: 22px;
+}
+
+/* Botões de cadastro e voltar */
+.caixa-autenticacao a {
+    background: #593b71 !important;
+    color: #4b2863 !important;
+    border: 1px solid #6c4189 !important;
+    border-radius: 12px;
+}
+
+/* Efeito ao passar o mouse */
+.caixa-autenticacao button:hover {
+    background: #6c4189 !important;
+}
+
+.caixa-autenticacao a:hover {
+    background: #6c4189 !important;
+}
+
+/* MOIRAS — FUNDO ESCURO NA TELA DE LOGIN */
+
+html,
+body {
+    background: #241f25 !important;
+    background-color: #241f25 !important;
+    color: #f5e8f7 !important;
+}
+
+/* Fundo de toda a página */
+body::before,
+body::after {
+    background: transparent !important;
+}
+
+/* Cartão de login */
+.caixa-autenticacao {
+    background: #392b42 !important;
+    color: #f5e8f7 !important;
+    border: 1px solid #795b8c !important;
+}
+
+/* Campos */
+.caixa-autenticacao input {
+    background: #51445c !important;
+    color: #ffffff !important;
+}
+
+/* Botões */
+.caixa-autenticacao button {
+    background: #a879c9 !important;
+    color: #241f25 !important;
+}
+
+.caixa-autenticacao a {
+    background: #d8c4e8 !important;
+    color: #4b2863 !important;
+}
+
+/* BOTÃO EDITAR PERFIL — MOIRAS */
+
+#editar-perfil {
+    display: inline-block;
+    padding: 11px 25px;
+    margin: 12px 8px;
+    background: #D8C4E8 !important;
+    color: #4B2863 !important;
+    border: 1px solid #A879C9 !important;
+    border-radius: 25px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+#editar-perfil:hover {
+    background: #A879C9 !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(168, 121, 201, 0.3);
+}
+
+/* CORRIGIR VISIBILIDADE DOS COMENTÁRIOS */
+
+.area-comentarios {
+    background: #D8C4E8 !important;
+}
+
+/* Nome de quem comentou */
+.area-comentarios .comentario strong {
+    color: #4B2863 !important;
+    opacity: 1 !important;
+}
+
+/* Texto escrito no comentário */
+.area-comentarios .comentario p {
+    color: #35213F !important;
+    opacity: 1 !important;
+    font-weight: 500;
+}
+
+/* Mensagem quando ainda não há comentários */
+.area-comentarios > p {
+    color: #604477 !important;
+    opacity: 1 !important;
+}
+
+/* Caixa onde a pessoa escreve */
+.area-comentarios textarea {
+    background: #211D23 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #A879C9 !important;
+}
+
+.area-comentarios textarea::placeholder {
+    color: #D8C4E8 !important;
+    opacity: 1 !important;
+}
+
+/* Título */
+.area-comentarios h4 {
+    color: #4B2863 !important;
+}
+
+/* ==================================
+   MOIRAS — CORREÇÃO DOS FORMULÁRIOS
+================================== */
+
+/* Fundo das páginas */
+html,
+body {
+    background-color: #241f25 !important;
+    color: #f5e8f7 !important;
+}
+
+/* Rótulos dos campos */
+form label {
+    color: #e7c9ff !important;
+    font-weight: bold;
+}
+
+/* Campos de texto */
+input,
+textarea,
+select {
+    background-color: #392d42 !important;
+    color: #ffffff !important;
+    border: 1px solid #a879c9 !important;
+    border-radius: 10px;
+}
+
+/* Texto de orientação */
+input::placeholder,
+textarea::placeholder {
+    color: #cbb8d8 !important;
+    opacity: 1;
+}
+
+/* Opções do campo de categoria */
+select option {
+    background-color: #392d42;
+    color: #ffffff;
+}
+
+/* Foco nos campos */
+input:focus,
+textarea:focus,
+select:focus {
+    outline: 2px solid #c99be8;
+    border-color: #c99be8 !important;
+}
+
+/* Botões dos formulários */
+form button,
+input[type="submit"] {
+    background-color: #8050a8;
+    color: #ffffff;
+    border: none;
+    border-radius: 22px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* Links dos formulários */
+form a {
+    color: #e7c9ff;
+}

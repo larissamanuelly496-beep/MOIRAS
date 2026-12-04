@@ -1,4 +1,5 @@
 <?php
+// Não coloque espaços ou caracteres antes desta linha.
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
@@ -125,7 +126,7 @@ try {
 function caminhoFotoTrabalho($foto) {
     $caminho = ltrim((string) $foto, "/");
 
-
+    
 
     if (
         strpos($caminho, "uploads/trabalhos/") !== 0 ||
@@ -193,10 +194,11 @@ function caminhoFotoTrabalho($foto) {
 
         .cartao-trabalho {
             overflow: hidden;
-            background: #fff;
-            border: 1px solid #eadff4;
+            background: #392b42;
+            color: #f5e8f7;
+            border: 1px solid #795b8c;
             border-radius: 18px;
-            box-shadow: 0 5px 18px rgba(70, 30, 100, .08);
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
         }
 
         .foto-trabalho {
@@ -205,7 +207,7 @@ function caminhoFotoTrabalho($foto) {
             height: 230px;
             object-fit: contain;
             object-position: center;
-            background: #f3eafa;
+            background: #241f25;
         }
 
         .informacoes-trabalho {
@@ -214,19 +216,20 @@ function caminhoFotoTrabalho($foto) {
 
         .informacoes-trabalho h3 {
             margin-top: 12px;
-            color: #603080;
+            color: #e7c9ff;
         }
 
         .categoria-trabalho {
             display: inline-block;
             padding: 6px 12px;
-            background: #f0e4fa;
-            color: #603080;
+            background: #51405d;
+            color: #e7c9ff;
             border-radius: 18px;
             font-size: 13px;
         }
 
         .descricao-trabalho {
+            color: #f0e5f5;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
@@ -235,8 +238,9 @@ function caminhoFotoTrabalho($foto) {
         .mensagem-sem-trabalhos {
             margin: 30px 0;
             padding: 25px;
-            background: #faf6ff;
-            border: 1px dashed #cdb3e5;
+            background: #392b42;
+            color: #f5e8f7;
+            border: 1px dashed #a879c9;
             border-radius: 18px;
         }
 
@@ -246,8 +250,8 @@ function caminhoFotoTrabalho($foto) {
             padding: 12px;
             max-width: 600px;
             border-radius: 10px;
-            background: #f0e4fa;
-            color: #603080;
+            background: #392b42;
+            color: #e7c9ff;
         }
 
         /* EXCLUIR TRABALHO */
@@ -270,6 +274,47 @@ function caminhoFotoTrabalho($foto) {
             background: #85243e;
         }
 
+        /* EDITAR PERFIL */
+        #editar-perfil {
+            display: inline-block;
+            padding: 11px 25px;
+            margin: 12px 8px;
+            background: #D8C4E8;
+            color: #4B2863;
+            border: 1px solid #A879C9;
+            border-radius: 25px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        #editar-perfil:hover {
+            background: #A879C9;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* EXCLUIR CONTA */
+        .botao-excluir-conta {
+            display: inline-block;
+            padding: 11px 22px;
+            margin: 12px 8px;
+            border: none;
+            border-radius: 25px;
+            background: #a83250;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .botao-excluir-conta:hover {
+            background: #85243e;
+        }
+
+        .formulario-excluir-conta {
+            display: inline-block;
+        }
     </style>
 
 </head>
@@ -351,25 +396,25 @@ function caminhoFotoTrabalho($foto) {
             </div>
 
             <a href="editar-perfil.php" id="editar-perfil">
-    Editar perfil
-</a>
+                Editar perfil
+            </a>
 
-<form
-    action="excluir-conta.php"
-    method="POST"
-    class="formulario-excluir-conta"
-    onsubmit="return confirm('ATENÇÃO! Tem certeza que deseja excluir sua conta? Essa ação não poderá ser desfeita.');"
->
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?= escapar($csrfToken) ?>"
-    >
+            <form
+                action="excluir-conta.php"
+                method="POST"
+                class="formulario-excluir-conta"
+                onsubmit="return confirm('Tem certeza que deseja excluir sua conta? Essa ação não poderá ser desfeita.');"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= escapar($csrfToken) ?>"
+                >
 
-    <button type="submit" class="botao-excluir-conta">
-        Excluir minha conta
-    </button>
-</form>
+                <button type="submit" class="botao-excluir-conta">
+                    Excluir minha conta
+                </button>
+            </form>
 
         </section>
 
@@ -403,6 +448,18 @@ function caminhoFotoTrabalho($foto) {
 
                 <p class="mensagem-status" role="status">
                     Trabalho excluído com sucesso! 💜
+                </p>
+
+            <?php endif; ?>
+
+            <!-- MENSAGEM DE ERRO NA EXCLUSÃO DA CONTA -->
+            <?php if (
+                isset($_GET["erro"]) &&
+                $_GET["erro"] === "excluir"
+            ): ?>
+
+                <p class="mensagem-status" role="alert">
+                    Não foi possível excluir sua conta. Tente novamente.
                 </p>
 
             <?php endif; ?>
@@ -519,8 +576,6 @@ function caminhoFotoTrabalho($foto) {
 
     </main>
 
-
-    
 
 </body>
 </html>

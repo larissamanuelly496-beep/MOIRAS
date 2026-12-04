@@ -1,66 +1,81 @@
-
 <?php
 
-require_once "conexao.php";
 
-// Verifica se o formulário foi enviado
+require_once __DIR__ . "/conexao.php";
+
+// Só permite acesso pelo envio do formulário
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: cadastro.html");
     exit;
 }
 
-// Recebe os dados do formulário
+// Receber os dados
 $nome = trim($_POST["nome"] ?? "");
 $email = strtolower(trim($_POST["email"] ?? ""));
 $senha = $_POST["senha"] ?? "";
 $confirmarSenha = $_POST["confirmar-senha"] ?? "";
 
-// Verifica se os campos foram preenchidos
-if ($nome === "" || $email === "" || $senha === "" || $confirmarSenha === "") {
+// Validar campos obrigatórios
+if (
+    $nome === "" ||
+    $email === "" ||
+    $senha === "" ||
+    $confirmarSenha === ""
+) {
     exit("Preencha todos os campos. <a href='cadastro.html'>Voltar</a>");
 }
 
-// Valida o e-mail
+// Validar nome
+if (mb_strlen($nome, "UTF-8") > 100) {
+    exit("O nome deve ter no máximo 100 caracteres. <a href='cadastro.html'>Voltar</a>");
+}
+
+// Validar e-mail
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     exit("Digite um e-mail válido. <a href='cadastro.html'>Voltar</a>");
 }
 
-// Verifica o tamanho da senha
+// Validar senha
 if (strlen($senha) < 6) {
     exit("A senha precisa ter pelo menos 6 caracteres. <a href='cadastro.html'>Voltar</a>");
 }
 
-// Confere as senhas
+// Confirmar senha
 if ($senha !== $confirmarSenha) {
     exit("As senhas não são iguais. <a href='cadastro.html'>Voltar</a>");
 }
 
-// Protege a senha
+// Criptografar a senha
 $senhaHash = password_hash($senha, PASSWORD_DEFAULT);
 
 try {
 
-    // Verifica se o e-mail já está cadastrado
+    // Verificar se o e-mail já está cadastrado
     $consulta = $conexao->prepare(
-        "SELECT id FROM usuarios WHERE email = :email"
+        "SELECT id FROM usuarios WHERE email = :email LIMIT 1"
     );
 
     $consulta->execute([
         ":email" => $email
     ]);
 
-    if ($consulta->fetch()) {
-        exit("Este e-mail já está cadastrado. <a href='login.html'>Ir para o login</a>");
+    if ($consulta->fetch(PDO::FETCH_ASSOC)) {
+        exit(
+            "Este e-mail já está cadastrado. " .
+            "<a href='login.html'>Ir para o login</a>"
+        );
     }
 
-    // Inicia uma transação para cadastrar usuário e perfil juntos
+    // Iniciar transação
     $conexao->beginTransaction();
 
-    // 1. Cadastra o usuário
-    $sql = "INSERT INTO usuarios (nome, email, senha)
-            VALUES (:nome, :email, :senha)";
+    // Cadastrar usuário
+    $sqlUsuario = "
+        INSERT INTO usuarios (nome, email, senha)
+        VALUES (:nome, :email, :senha)
+    ";
 
-    $comando = $conexao->prepare($sql);
+    $comando = $conexao->prepare($sqlUsuario);
 
     $comando->execute([
         ":nome" => $nome,
@@ -68,12 +83,14 @@ try {
         ":senha" => $senhaHash
     ]);
 
-    // 2. Obtém o ID do usuário recém-cadastrado
+    // Obter ID do usuário criado
     $usuarioId = (int) $conexao->lastInsertId();
 
-    // 3. Cria o perfil associado ao usuário
-    $sqlPerfil = "INSERT INTO perfis (usuario_id)
-                  VALUES (:usuario_id)";
+    // Criar perfil automaticamente
+    $sqlPerfil = "
+        INSERT INTO perfis (usuario_id)
+        VALUES (:usuario_id)
+    ";
 
     $comandoPerfil = $conexao->prepare($sqlPerfil);
 
@@ -81,41 +98,69 @@ try {
         ":usuario_id" => $usuarioId
     ]);
 
-    // 4. Confirma o cadastro e a criação do perfil
+    // Confirmar as duas operações
     $conexao->commit();
 
-    // Exibe a confirmação do cadastro
-    echo "<!DOCTYPE html>";
-    echo "<html lang='pt-BR'>";
-    echo "<head>";
-    echo "<meta charset='UTF-8'>";
-    echo "<meta name='viewport' content='width=device-width, initial-scale=1.0'>";
-    echo "<title>Cadastro realizado | MOIRAS</title>";
-    echo "<link rel='stylesheet' href='style.css'>";
-    echo "</head>";
-    echo "<body>";
-    echo "<main class='pagina-autenticacao'>";
-    echo "<section class='caixa-autenticacao'>";
-    echo "<h1>MOIRAS</h1>";
-    echo "<h2>Cadastro realizado!</h2>";
-    echo "<p>Sua conta foi criada com sucesso.</p>";
-    echo "<p>Seu perfil também foi criado. Agora você pode entrar e adicionar sua foto!</p>";
-    echo "<a href='login.html'>Entrar na minha conta</a>";
-    echo "<br><br>";
-    echo "<a href='index.html'>Voltar ao início</a>";
-    echo "</section>";
-    echo "</main>";
-    echo "</body>";
-    echo "</html>";
+    // Exibir confirmação
+    ?>
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Cadastro realizado | MOIRAS</title>
+
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+
+        <main class="pagina-autenticacao">
+
+            <section class="caixa-autenticacao">
+
+                <h1>MOIRAS</h1>
+
+                <h2>Cadastro realizado!</h2>
+
+                <p>Sua conta foi criada com sucesso! 💜</p>
+
+                <p>
+                    Seu perfil também foi criado.
+                    Agora você pode entrar e adicionar sua foto!
+                </p>
+
+                <a href="login.html">
+                    Entrar na minha conta
+                </a>
+
+                <br><br>
+
+                <a href="index.php">
+                    Voltar ao início
+                </a>
+
+            </section>
+
+        </main>
+
+    </body>
+    </html>
+
+    <?php
 
 } catch (PDOException $erro) {
 
-    // Desfaz as operações se alguma delas falhar
+    // Desfazer operações se alguma etapa falhar
     if ($conexao->inTransaction()) {
         $conexao->rollBack();
     }
 
-    error_log("Erro ao cadastrar usuário ou perfil: " . $erro->getMessage());
+    error_log(
+        "Erro ao cadastrar usuário ou perfil: " .
+        $erro->getMessage()
+    );
 
     http_response_code(500);
 
